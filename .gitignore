@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+backend/vendor/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+build/
+backend/public/storage
+backend/public/hot
+backend/storage/*.key
+
+# Scratch files
+docx_temp/
