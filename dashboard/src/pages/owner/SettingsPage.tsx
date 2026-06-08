@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import api from '../../lib/api'
 import toast from 'react-hot-toast'
-import { Wallet, CreditCard, Banknote, QrCode, Settings, User, Store, Shield, Lock, Trash2, Smartphone, Bell, Eye, EyeOff, Loader2, Save, LogOut, MapPin, Search, Flame, ShoppingCart } from 'lucide-react'
+import { Wallet, CreditCard, Banknote, QrCode, Settings, User, Store, Shield, Smartphone, Loader2, Save, LogOut, MapPin, Search, Flame, ShoppingCart } from 'lucide-react'
 
 export default function SettingsPage() {
   const { user, setUser, logout } = useAuthStore()
@@ -26,6 +26,7 @@ export default function SettingsPage() {
     is_cash_enabled: true,
     is_transfer_enabled: false,
     banner_url: '',
+    qris_image_url: '',
     tax_rate: 0,
     service_charge_rate: 0,
     is_tax_enabled: false,
@@ -38,6 +39,11 @@ export default function SettingsPage() {
       flash_sale_discount: ''
     }
   })
+
+  const [qrisFile, setQrisFile] = useState<File | null>(null)
+  const [qrisPreviewUrl, setQrisPreviewUrl] = useState<string>('')
+  const [bannerFile, setBannerFile] = useState<File | null>(null)
+  const [bannerPreviewUrl, setBannerPreviewUrl] = useState<string>('')
 
   useEffect(() => {
     // Ambil data merchant settings
@@ -55,6 +61,7 @@ export default function SettingsPage() {
         is_cash_enabled: m.is_cash_enabled ?? true,
         is_transfer_enabled: m.is_transfer_enabled ?? false,
         banner_url: m.banner_url ?? '',
+        qris_image_url: m.qris_image_url ?? '',
         tax_rate: m.tax_rate ?? 0,
         service_charge_rate: m.service_charge_rate ?? 0,
         is_tax_enabled: m.is_tax_enabled ?? false,
@@ -104,6 +111,11 @@ export default function SettingsPage() {
       formData.append('banner_image', fileInput.files[0])
     }
 
+    const qrisFileInput = document.getElementById('qris_image') as HTMLInputElement
+    if (qrisFileInput?.files?.[0]) {
+      formData.append('qris_image', qrisFileInput.files[0])
+    }
+
     console.log('Updating settings with FormData...')
     
     try {
@@ -112,11 +124,20 @@ export default function SettingsPage() {
       })
       toast.success('Pengaturan toko diperbarui.')
       
-      // Refresh data to get new banner_url
+      // Refresh data to get new URLs
       const res = await api.get('/merchant/settings')
       const m = res.data.merchant
-      setMerchantForm(prev => ({ ...prev, banner_url: m.banner_url ?? '' }))
+      setMerchantForm(prev => ({ 
+        ...prev, 
+        banner_url: m.banner_url ?? '', 
+        qris_image_url: m.qris_image_url ?? '' 
+      }))
+      setQrisFile(null)
+      setQrisPreviewUrl('')
+      setBannerFile(null)
+      setBannerPreviewUrl('')
       if (fileInput) fileInput.value = '' // clear file input
+      if (qrisFileInput) qrisFileInput.value = '' // clear file input
     } catch (err: any) {
       console.error(err)
       const msg = err.response?.data?.message || (err.response?.data?.errors ? 'Data tidak valid (cek format).' : 'Gagal memperbarui pengaturan.')
@@ -338,7 +359,15 @@ export default function SettingsPage() {
                       <p className="text-xs text-slate-500 font-bold">Klik untuk upload gambar</p>
                       <p className="text-[10px] text-slate-400 mt-1">JPG, PNG atau WebP (Max 2MB)</p>
                     </div>
-                    <input id="banner_image" type="file" className="hidden" accept="image/*" />
+                    <input id="banner_image" type="file" className="hidden" accept="image/*" 
+                      onChange={e => {
+                        const file = e.target.files?.[0]
+                        if (file) {
+                          setBannerFile(file)
+                          setBannerPreviewUrl(URL.createObjectURL(file))
+                        }
+                      }}
+                    />
                   </label>
                 </div>
 
@@ -347,14 +376,18 @@ export default function SettingsPage() {
                   <input value={merchantForm.banner_url} onChange={e => setMerchantForm(f => ({...f, banner_url: e.target.value}))}
                     className="w-full px-5 py-4 rounded-2xl border-2 border-slate-100 bg-white focus:outline-none focus:border-indigo-500 transition font-medium" placeholder="https://contoh.com/gambar.jpg" />
                   
-                  {merchantForm.banner_url && (
+                  {(bannerPreviewUrl || merchantForm.banner_url) && (
                     <div className="mt-4 flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100">
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                        <img src={merchantForm.banner_url} alt="Preview" className="w-full h-full object-cover" />
+                        <img src={bannerPreviewUrl || merchantForm.banner_url} alt="Preview" className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 overflow-hidden">
-                        <p className="text-[10px] font-black text-slate-400 uppercase">Preview Aktif</p>
-                        <p className="text-[10px] text-slate-500 truncate">{merchantForm.banner_url}</p>
+                        <p className="text-[10px] font-black text-slate-400 uppercase">
+                          {bannerFile ? 'File Terpilih (Belum Disimpan)' : 'Preview Aktif'}
+                        </p>
+                        <p className="text-[10px] text-slate-500 truncate">
+                          {bannerFile ? bannerFile.name : merchantForm.banner_url}
+                        </p>
                       </div>
                     </div>
                   )}
@@ -417,8 +450,8 @@ export default function SettingsPage() {
                             <QrCode size={20} />
                         </div>
                         <div>
-                            <p className="font-bold text-slate-800">QRIS Dinamis</p>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Scan & Bayar instan</p>
+                            <p className="font-bold text-slate-800">QRIS Statis</p>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Scan & Upload manual</p>
                         </div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -444,27 +477,81 @@ export default function SettingsPage() {
                  </div>
               </div>
 
-              {/* Bank Details */}
-              <div className={`space-y-6 transition-opacity ${!merchantForm.is_transfer_enabled ? 'opacity-40 grayscale pointer-events-none' : ''}`}>
-                 <h4 className="text-sm font-black text-slate-900 border-l-4 border-emerald-500 pl-3 mb-6">DETAIL REKENING</h4>
-                 
-                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2.5 block">Nama Bank</label>
-                    <input value={merchantForm.bank_name} onChange={e => setMerchantForm({...merchantForm, bank_name: e.target.value})}
-                        className="w-full px-5 py-4 rounded-2xl border-2 border-slate-50 bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 transition font-bold" placeholder="Contoh: BCA / Mandiri / BRI" />
+              {/* Bank & QRIS details */}
+              <div className="space-y-8">
+                 {/* QRIS Statis Configuration */}
+                 <div className={`space-y-4 transition-all duration-300 ${!merchantForm.is_qris_enabled ? 'opacity-40 grayscale pointer-events-none' : ''}`}>
+                    <h4 className="text-sm font-black text-slate-900 border-l-4 border-indigo-500 pl-3 mb-4">DETAIL QRIS STATIS</h4>
+                    
+                    <div className="bg-slate-50 p-6 rounded-3xl border border-dashed border-slate-200 space-y-4">
+                       <div>
+                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2.5 block">Upload Gambar QRIS</label>
+                          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-200 border-dashed rounded-2xl cursor-pointer bg-white hover:bg-slate-50 transition-colors group">
+                            <div className="flex flex-col items-center justify-center pt-4 pb-4 text-center px-4">
+                              <QrCode className="w-8 h-8 mb-2 text-slate-300 group-hover:text-indigo-500 transition-colors" />
+                              <p className="text-xs text-slate-500 font-bold">Pilih gambar QRIS</p>
+                              <p className="text-[9px] text-slate-400 mt-1">JPG, PNG atau WebP (Max 2MB)</p>
+                            </div>
+                            <input id="qris_image" type="file" className="hidden" accept="image/*" 
+                              onChange={e => {
+                                const file = e.target.files?.[0]
+                                if (file) {
+                                  setQrisFile(file)
+                                  setQrisPreviewUrl(URL.createObjectURL(file))
+                                }
+                              }}
+                            />
+                          </label>
+                       </div>
+
+                       <div>
+                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Atau Gunakan Link URL Gambar QRIS</label>
+                          <input value={merchantForm.qris_image_url} onChange={e => setMerchantForm(f => ({...f, qris_image_url: e.target.value}))}
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-white focus:outline-none focus:border-indigo-500 transition font-medium text-xs" placeholder="https://contoh.com/qris.jpg" />
+                       </div>
+
+                       {(qrisPreviewUrl || merchantForm.qris_image_url) && (
+                         <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200">
+                           <div className="w-12 h-12 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
+                             <img src={qrisPreviewUrl || merchantForm.qris_image_url} alt="QRIS Preview" className="w-full h-full object-contain" />
+                           </div>
+                           <div className="flex-1 overflow-hidden">
+                             <p className="text-[9px] font-black text-slate-400 uppercase">
+                               {qrisFile ? 'File Terpilih (Belum Disimpan)' : 'QRIS Aktif'}
+                             </p>
+                             <p className="text-[10px] text-slate-500 truncate">
+                               {qrisFile ? qrisFile.name : merchantForm.qris_image_url}
+                             </p>
+                           </div>
+                         </div>
+                       )}
+                    </div>
                  </div>
 
-                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2.5 block">Nomor Rekening</label>
-                    <input value={merchantForm.bank_account_no} onChange={e => setMerchantForm({...merchantForm, bank_account_no: e.target.value})}
-                        className="w-full px-5 py-4 rounded-2xl border-2 border-slate-50 bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 transition font-bold" placeholder="000-000-000" />
-                 </div>
+                 {/* Bank Details */}
+                 <div className={`space-y-4 transition-all duration-300 ${!merchantForm.is_transfer_enabled ? 'opacity-40 grayscale pointer-events-none' : ''}`}>
+                    <h4 className="text-sm font-black text-slate-900 border-l-4 border-emerald-500 pl-3 mb-4">DETAIL REKENING BANK</h4>
+                    
+                    <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">
+                       <div>
+                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Nama Bank</label>
+                          <input value={merchantForm.bank_name} onChange={e => setMerchantForm({...merchantForm, bank_name: e.target.value})}
+                              className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-white focus:bg-white focus:outline-none focus:border-emerald-500 transition font-bold text-xs" placeholder="Contoh: BCA / Mandiri / BRI" />
+                       </div>
 
-                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2.5 block">Atas Nama (Rekening)</label>
-                    <input value={merchantForm.bank_account_name} onChange={e => setMerchantForm({...merchantForm, bank_account_name: e.target.value})}
-                        className="w-full px-5 py-4 rounded-2xl border-2 border-slate-50 bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 transition font-bold" placeholder="Nama sesuai buku tabungan" />
-                  </div>
+                       <div>
+                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Nomor Rekening</label>
+                          <input value={merchantForm.bank_account_no} onChange={e => setMerchantForm({...merchantForm, bank_account_no: e.target.value})}
+                              className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-white focus:bg-white focus:outline-none focus:border-emerald-500 transition font-bold text-xs" placeholder="000-000-000" />
+                       </div>
+
+                       <div>
+                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Atas Nama (Rekening)</label>
+                          <input value={merchantForm.bank_account_name} onChange={e => setMerchantForm({...merchantForm, bank_account_name: e.target.value})}
+                              className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-white focus:bg-white focus:outline-none focus:border-emerald-500 transition font-bold text-xs" placeholder="Nama sesuai buku tabungan" />
+                       </div>
+                    </div>
+                 </div>
                </div>
             </div>
 

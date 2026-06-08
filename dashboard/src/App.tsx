@@ -23,6 +23,7 @@ import ShiftManagementPage from './pages/kasir/ShiftManagementPage'
 import SuperAdminPage from './pages/superadmin/SuperAdminPage'
 import MerchantDetailPage from './pages/superadmin/MerchantDetailPage'
 import PricingPage from './pages/superadmin/PricingPage'
+import LandingPageManager from './pages/superadmin/LandingPageManager'
 
 const queryClient = new QueryClient()
 
@@ -71,6 +72,7 @@ export default function App() {
             <Route index element={<SuperAdminPage />} />
             <Route path="merchants/:id" element={<MerchantDetailPage />} />
             <Route path="pricing" element={<PricingPage />} />
+            <Route path="landing-page" element={<LandingPageManager />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

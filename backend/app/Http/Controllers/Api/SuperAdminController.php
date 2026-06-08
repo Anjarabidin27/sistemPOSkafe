@@ -156,6 +156,15 @@ class SuperAdminController extends Controller
 
     // ─── PLATFORM PRICING MANAGEMENT ─────────────────────────────────────────
 
+    public function publicConfigs(): JsonResponse
+    {
+        $configs = \App\Models\PlatformPricing::where('key', 'like', 'landing_%')
+            ->orWhere('key', 'like', 'subscription_%')
+            ->orWhere('key', 'like', 'outlet_addon_monthly')
+            ->get();
+        return response()->json(['configs' => $configs]);
+    }
+
     public function getPricing(): JsonResponse
     {
         $pricing = \App\Models\PlatformPricing::all();
@@ -165,8 +174,9 @@ class SuperAdminController extends Controller
     public function updatePricing(Request $request, string $key): JsonResponse
     {
         $v = Validator::make($request->all(), [
-            'value' => 'required|numeric|min:0',
-            'notes' => 'nullable|string',
+            'value'      => 'nullable|numeric|min:0',
+            'text_value' => 'nullable|string',
+            'notes'      => 'nullable|string',
         ]);
         if ($v->fails()) return response()->json(['errors' => $v->errors()], 422);
 
@@ -174,6 +184,7 @@ class SuperAdminController extends Controller
             ['key' => $key],
             [
                 'value'      => $request->value,
+                'text_value' => $request->text_value,
                 'notes'      => $request->notes,
                 'updated_by' => $request->user()->id,
             ]

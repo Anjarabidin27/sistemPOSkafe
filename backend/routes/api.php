@@ -20,6 +20,7 @@ Route::get('/health', fn() => response()->json(['status' => 'ok', 'app' => confi
 // ─── PUBLIC: AUTH ─────────────────────────────────────────────────────────────
 Route::post('/auth/login',    [AuthController::class, 'login']);
 Route::post('/auth/register', [AuthController::class, 'registerMerchant']);
+Route::get('/public/landing-page/configs', [SuperAdminController::class, 'publicConfigs']);
 
 // ─── PUBLIC: OTP Customer ─────────────────────────────────────────────────────
 Route::post('/customer/otp/send',   [AuthController::class, 'sendOtp']);
@@ -31,6 +32,8 @@ Route::get('/public/qr/{merchantSlug}/{qrToken}',        [TableController::class
 Route::post('/public/orders',                            [OrderController::class, 'customerOrder']);
 Route::get('/public/orders/{id}/status',                  [OrderController::class, 'publicStatus']);
 Route::get('/public/orders/{id}/payment/qris/status',    [PaymentController::class, 'checkQrisStatus']);
+Route::post('/public/orders/{id}/payment/qris',          [PaymentController::class, 'publicInitiateQris']);
+Route::post('/public/orders/{id}/rating',                [OrderController::class, 'submitRating']);
 Route::post('/public/promotions/validate',               [App\Http\Controllers\Api\PromotionController::class, 'publicValidate']);
 
 // ─── PUBLIC: Customer Self-Service (using encrypted customer token) ───────────
@@ -107,6 +110,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/cash-register/close',  [App\Http\Controllers\Api\CashRegisterController::class, 'closeShift']);
         Route::post('/cash-register/log',    [App\Http\Controllers\Api\CashRegisterController::class, 'addLog']);
 
+        // ── Merchant Settings (kasir butuh ini untuk load tax/service di POS) ──
+        Route::get('/merchant/settings',    [App\Http\Controllers\Api\MerchantController::class, 'showSettings']);
+        Route::get('/merchant/profile',     [App\Http\Controllers\Api\ProfileController::class, 'getMerchant']);
+
         // ── Analytics (Owner only) ────────────────────────────────────────────
         Route::middleware('role:owner')->group(function () {
             
@@ -128,8 +135,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::patch('/kasirs/{id}/toggle', [AuthController::class, 'toggleKasir']);
             Route::delete('/kasirs/{id}',       [AuthController::class, 'deleteKasir']);
 
-            // Settings / Profile
-            Route::get('/merchant/profile',      [ProfileController::class, 'getMerchant']);
+            // Settings / Profile (owner only — write operations)
             Route::put('/merchant/profile',      [ProfileController::class, 'updateMerchant']);
             Route::put('/user/profile',          [ProfileController::class, 'updateUser']);
             Route::put('/user/password',         [ProfileController::class, 'changePassword']);
@@ -153,8 +159,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             // Subscription info (owner lihat status)
             Route::get('/subscription', [SubscriptionController::class, 'show']);
 
-            // Merchant Settings (Branding & Payment)
-            Route::get('/merchant/settings',    [App\Http\Controllers\Api\MerchantController::class, 'showSettings']);
+            // Merchant Settings write (owner only — read is in shared owner+kasir scope)
             Route::put('/merchant/settings',    [App\Http\Controllers\Api\MerchantController::class, 'updateSettings']);
             Route::post('/merchant/settings',   [App\Http\Controllers\Api\MerchantController::class, 'updateSettings']);
         });

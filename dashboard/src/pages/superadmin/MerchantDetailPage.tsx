@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../../lib/api'
 import toast from 'react-hot-toast'
 import { 
-  Building, Mail, Phone, Calendar, CreditCard, 
+  Mail, Phone, Calendar, CreditCard, 
   ArrowLeft, CheckCircle, XCircle, Loader2, 
   TrendingUp, ShoppingBag, ShieldCheck
 } from 'lucide-react'
@@ -15,7 +15,6 @@ export default function MerchantDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
-  const [updatingSub, setUpdatingSub] = useState(false)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['merchant-detail', id],

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import {
   ShoppingCart, Trash2, CreditCard, Banknote, Building2,
   CheckCircle2, Printer, X, LockKeyhole, Loader2,
-  Search, Plus, Minus, ChevronDown, Tag
+  Search, Plus, Minus
 } from 'lucide-react'
 
 interface CartItem { id: string; name: string; price: number; quantity: number; notes: string }
@@ -116,7 +116,10 @@ export default function PosPage() {
       </style></head><body>
       <div class="c"><h2 style="margin:0;text-transform:uppercase">${merchant.name || 'SMART POS'}</h2>
       <p style="margin:4px 0;font-size:11px">${date}</p>
-      <p style="margin:0;font-size:11px">Order: #${order.id.slice(0, 8)}</p></div>
+      <p style="margin:0;font-size:11px">Order: #${order.order_number || order.id.slice(0, 8)}</p>
+      ${order.table ? `<p style="margin:2px 0;font-size:11px;font-weight:bold">MEJA: ${order.table.table_number}</p>` : ''}
+      ${order.customer?.name ? `<p style="margin:2px 0;font-size:11px;font-weight:bold">NAMA: ${order.customer.name}</p>` : ''}
+      </div>
       <div class="d"></div>
       ${cart.map(i => `<div class="r"><span>${i.quantity}x ${i.name}</span><span>${(i.price * i.quantity).toLocaleString('id-ID')}</span></div>`).join('')}
       <div class="d"></div>

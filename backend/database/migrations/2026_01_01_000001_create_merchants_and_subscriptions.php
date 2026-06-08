@@ -89,7 +89,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('key')->unique(); // e.g. subscription_starter_monthly
             $table->string('label');
-            $table->decimal('value', 15, 2);
+            $table->decimal('value', 15, 2)->nullable();
+            $table->text('text_value')->nullable();
             $table->string('currency')->default('IDR');
             $table->text('notes')->nullable();
             $table->uuid('updated_by')->nullable(); // user id super admin

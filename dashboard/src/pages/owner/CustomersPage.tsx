@@ -90,7 +90,7 @@ export default function CustomersPage() {
               </div>
               <div className="flex items-center gap-3 text-slate-500 text-sm font-bold">
                 <Phone size={16} className="text-slate-300" />
-                <span>{customer.phone || '-'}</span>
+                <span>{customer.phone_number || '-'}</span>
               </div>
               <div className="flex items-center gap-3 text-slate-500 text-xs font-bold">
                 <History size={16} className="text-slate-300" />

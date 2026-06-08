@@ -28,6 +28,8 @@ class MerchantController extends Controller
             'bank_account_name'   => 'nullable|string|max:100',
             'banner_url'          => 'nullable|string|max:1000',
             'banner_image'        => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'qris_image_url'      => 'nullable|string|max:1000',
+            'qris_image'          => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'is_qris_enabled'     => 'string', // Handle string 'true'/'false' from FormData
             'is_cash_enabled'     => 'string',
             'is_transfer_enabled' => 'string',
@@ -39,7 +41,7 @@ class MerchantController extends Controller
         $data = $request->only([
             'name', 'phone', 'address', 'brand_color', 'banner_url',
             'bank_name', 'bank_account_no', 'bank_account_name',
-            'tax_rate', 'service_charge_rate', 'theme',
+            'tax_rate', 'service_charge_rate', 'theme', 'qris_image_url',
         ]);
 
         if ($request->has('app_customization')) {
@@ -58,6 +60,11 @@ class MerchantController extends Controller
         if ($request->hasFile('banner_image')) {
             $path = $request->file('banner_image')->store('merchants/banners', 'public');
             $data['banner_url'] = url('/storage/' . $path);
+        }
+
+        if ($request->hasFile('qris_image')) {
+            $path = $request->file('qris_image')->store('merchants/qris', 'public');
+            $data['qris_image_url'] = url('/storage/' . $path);
         }
 
         $merchant->update($data);

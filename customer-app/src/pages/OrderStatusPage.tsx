@@ -30,6 +30,17 @@ const STATUS_INFO: Record<string, { label: string; desc: string; icon: React.Rea
 
 function formatRp(n: number) { return `Rp ${Number(n).toLocaleString('id-ID')}` }
 
+const getItemColorByName = (name: string) => {
+  const n = name.toLowerCase()
+  if (n.includes('minum') || n.includes('kopi') || n.includes('es') || n.includes('jus') || n.includes('drink') || n.includes('teh') || n.includes('tea')) return '#3B82F6' // Sky Blue
+  if (n.includes('snack') || n.includes('cemilan') || n.includes('goreng') || n.includes('side') || n.includes('krupuk') || n.includes('kerupuk')) return '#8B5CF6' // Purple
+  if (n.includes('makan') || n.includes('utama') || n.includes('nasi') || n.includes('mie') || n.includes('food') || n.includes('ayam') || n.includes('sate') || n.includes('bakso')) return '#EF4444' // Red / Crimson
+  if (n.includes('dessert') || n.includes('manis') || n.includes('kue') || n.includes('roti') || n.includes('pisang')) return '#EC4899' // Pink / Rose
+  if (n.includes('sayur') || n.includes('salad') || n.includes('sehat')) return '#10B981' // Emerald Green
+  return '#F59E0B' // Amber
+}
+
+
 export default function OrderStatusPage() {
   const { merchantSlug, tableToken, orderId } = useParams<{ merchantSlug: string; tableToken: string; orderId: string }>()
   const navigate = useNavigate()
@@ -39,11 +50,14 @@ export default function OrderStatusPage() {
   const [hoverRating, setHoverRating] = useState(0)
   const [ratingSubmitted, setRatingSubmitted] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
-
   const fetchOrder = () => {
     if (!orderId) return
     api.get(`/public/orders/${orderId}/status`)
-      .then(r => { setOrder(r.data.order); setLoading(false) })
+      .then(r => {
+        const ord = r.data.order
+        setOrder(ord)
+        setLoading(false)
+      })
       .catch(() => setLoading(false))
   }
 
@@ -105,7 +119,7 @@ export default function OrderStatusPage() {
     <div className="min-h-screen bg-slate-100 pb-10 font-sans fade-in" style={{ '--brand': primaryColor } as any}>
 
       {/* ── HEADER ── */}
-      <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-sm">
+      <div className="sticky top-0 z-30 bg-white shadow-sm">
         <div className="flex items-center gap-3 px-4 py-4">
           <button onClick={() => navigate(menuUrl)} className="p-2 -ml-2 rounded-full hover:bg-slate-100 transition-colors">
             <ChevronLeft size={24} className="text-slate-800" />
@@ -130,7 +144,7 @@ export default function OrderStatusPage() {
 
         {/* ── HERO STATUS ── */}
         <div className="bg-white rounded-3xl p-6 shadow-sm relative overflow-hidden stagger-item text-center">
-          <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r" style={{ backgroundImage: `linear-gradient(to right, ${primaryColor}, ${primaryColor}88)` }} />
+          <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-violet-600 via-rose-500 to-amber-500" />
           <div className="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg pop-in relative"
             style={{ background: info.color, color: 'white' }}>
             {info.icon}
@@ -199,18 +213,22 @@ export default function OrderStatusPage() {
               </div>
             </div>
             <div className="space-y-4">
-              {order.items?.map((item, i) => (
-                <div key={i} className="flex gap-3">
-                  <div className="w-7 h-7 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center shrink-0">
-                    <span className="text-[11px] font-black text-slate-700">{item.quantity}x</span>
+              {order.items?.map((item, i) => {
+                const itemColor = getItemColorByName(item.item_name_snapshot)
+                return (
+                  <div key={i} className="flex gap-3">
+                    <div className="w-7 h-7 border rounded-lg flex items-center justify-center shrink-0" 
+                      style={{ borderColor: `${itemColor}30`, background: `${itemColor}10` }}>
+                      <span className="text-[11px] font-black" style={{ color: itemColor }}>{item.quantity}x</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-slate-800 text-sm leading-tight pr-4">{item.item_name_snapshot}</p>
+                      {item.notes && <p className="text-[11px] text-slate-500 italic mt-1 bg-slate-50 inline-block px-2 py-0.5 rounded-md">"{item.notes}"</p>}
+                      <p className="text-[13px] font-black mt-1" style={{ color: itemColor }}>{formatRp(item.subtotal)}</p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-bold text-slate-800 text-sm leading-tight pr-4">{item.item_name_snapshot}</p>
-                    {item.notes && <p className="text-[11px] text-slate-500 italic mt-1 bg-slate-50 inline-block px-2 py-0.5 rounded-md">"{item.notes}"</p>}
-                    <p className="text-[13px] font-black mt-1" style={{ color: primaryColor }}>{formatRp(item.subtotal)}</p>
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
             <div className="border-t-[3px] border-dashed border-slate-200 mt-6 pt-5 flex justify-between items-end">
               <div>
@@ -221,7 +239,7 @@ export default function OrderStatusPage() {
                   {order.payment?.status === 'paid' ? '✅ Lunas' : '⏳ Belum Bayar'}
                 </span>
               </div>
-              <span className="font-black text-2xl tracking-tighter leading-none" style={{ color: primaryColor }}>{formatRp(order.grand_total)}</span>
+              <span className="font-black text-2xl tracking-tighter leading-none text-slate-800">{formatRp(order.grand_total)}</span>
             </div>
           </div>
           <div className="h-[6px] w-full absolute -bottom-[6px] left-0" style={{ backgroundImage: 'radial-gradient(circle at 50% 100%, transparent 4px, white 5px)', backgroundSize: '12px 100%', backgroundRepeat: 'repeat-x' }} />
@@ -236,11 +254,11 @@ export default function OrderStatusPage() {
               <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-300 bg-indigo-900/50 px-2 py-1 rounded-lg border border-indigo-700/50">Transfer Bank</span>
             </div>
             <div className="space-y-3 relative z-10">
-              <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-sm border border-white/10">
+              <div className="bg-white/15 rounded-2xl p-4 border border-white/10">
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Bank Tujuan</p>
                 <p className="text-white font-black text-base">{order.merchant.bank_name}</p>
               </div>
-              <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-sm border border-white/10 flex items-center justify-between">
+              <div className="bg-white/15 rounded-2xl p-4 border border-white/10 flex items-center justify-between">
                 <div>
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Nomor Rekening</p>
                   <p className="text-2xl font-black tracking-wider text-indigo-300 font-mono">{order.merchant.bank_account_no}</p>
@@ -250,7 +268,7 @@ export default function OrderStatusPage() {
                   <Copy size={16} className="text-white" />
                 </button>
               </div>
-              <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-sm border border-white/10">
+              <div className="bg-white/15 rounded-2xl p-4 border border-white/10">
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Jumlah</p>
                 <p className="text-2xl font-black text-white">{formatRp(order.grand_total)}</p>
               </div>
@@ -295,7 +313,7 @@ export default function OrderStatusPage() {
           <div className="space-y-3 stagger-item" style={{ animationDelay: '0.4s' }}>
             <button onClick={() => navigate(menuUrl)}
               className="w-full py-4 rounded-2xl text-white font-black text-[14px] flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg"
-              style={{ background: primaryColor }}>
+              style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
               <Plus size={18} strokeWidth={2.5} /> Pesan Lagi
             </button>
             <button onClick={() => navigate(menuUrl)}

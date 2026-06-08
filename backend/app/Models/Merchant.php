@@ -16,7 +16,7 @@ class Merchant extends Model
         'address', 'phone', 'email', 'brand_color',
         'timezone', 'status',
         'bank_name', 'bank_account_no', 'bank_account_name',
-        'is_qris_enabled', 'is_cash_enabled', 'is_transfer_enabled',
+        'is_qris_enabled', 'is_cash_enabled', 'is_transfer_enabled', 'qris_image_url',
         'tax_rate', 'service_charge_rate',
         'is_tax_enabled', 'is_service_charge_enabled',
         'theme', 'promo_banners', 'app_customization',

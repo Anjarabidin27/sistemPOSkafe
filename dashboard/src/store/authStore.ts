@@ -7,6 +7,8 @@ interface UserInfo {
     email: string
     role: 'super_admin' | 'owner' | 'kasir'
     merchant_id: string | null
+    merchant?: { name: string; brand_color?: string; slug?: string } | null
+    outlet_id?: string | null
 }
 
 interface AuthState {

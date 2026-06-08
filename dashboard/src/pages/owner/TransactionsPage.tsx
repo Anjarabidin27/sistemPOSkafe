@@ -284,6 +284,14 @@ export default function TransactionsPage() {
               {/* Status & Payment Info */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Pelanggan</p>
+                  <p className="text-sm font-bold text-slate-700">{selectedOrder.customer?.name || 'Walk-in / Tamu'}</p>
+                </div>
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Meja</p>
+                  <p className="text-sm font-bold text-slate-700">Meja {selectedOrder.table?.table_number || '-'}</p>
+                </div>
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                   <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Kasir / User</p>
                   <p className="text-sm font-bold text-slate-700">{selectedOrder.kasir?.name || 'Self Order / QR'}</p>
                 </div>

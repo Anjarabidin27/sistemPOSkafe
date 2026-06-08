@@ -19,7 +19,7 @@ interface CartState {
   brandColor: string
   bannerUrl: string | null
   theme: string
-  promoBanners: string[]
+  promoBanners: any[]
   taxRate: number
   serviceRate: number
   isTaxEnabled: boolean
@@ -34,7 +34,7 @@ interface CartState {
     brandColor: string;
     bannerUrl: string | null;
     theme: string;
-    promoBanners: string[];
+    promoBanners: any[];
     taxRate: number;
     serviceRate: number;
     isTaxEnabled: boolean;

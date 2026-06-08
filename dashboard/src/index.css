@@ -43,3 +43,14 @@ th { white-space: nowrap; }
   outline-offset: 2px;
   border-radius: 8px;
 }
+
+/* Pulse Glow for New Order */
+@keyframes glow-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); border-color: rgba(244, 63, 94, 0.6); }
+  75% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); border-color: rgba(244, 63, 94, 0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); border-color: rgba(244, 63, 94, 0.2); }
+}
+.new-order-glow {
+  animation: glow-pulse 1.8s infinite ease-in-out;
+}
+

@@ -200,19 +200,52 @@ class AuthController extends Controller
             'expires_at' => now()->addMinutes(5),
         ]);
 
-        // TODO: Kirim SMS via Zenziva/Twilio
-        // Di development, log OTP saja
+        // Kirim WhatsApp via Fonnte Gateway jika token di-set
+        $whatsappToken = env('FONNTE_TOKEN');
+        $isSent = false;
+
+        if ($whatsappToken) {
+            $targetPhone = $request->phone_number;
+            $targetPhone = preg_replace('/\D/', '', $targetPhone);
+            if (str_starts_with($targetPhone, '0')) {
+                $targetPhone = '62' . substr($targetPhone, 1);
+            } elseif (!str_starts_with($targetPhone, '62')) {
+                $targetPhone = '62' . $targetPhone;
+            }
+
+            try {
+                $response = \Illuminate\Support\Facades\Http::withHeaders([
+                    'Authorization' => $whatsappToken,
+                ])->post('https://api.fonnte.com/send', [
+                    'target' => $targetPhone,
+                    'message' => "Kode OTP Anda untuk masuk ke Smart POS adalah: *{$otp}*.\nJangan sebarkan kode ini kepada siapapun.",
+                ]);
+                
+                logger("Fonnte WA OTP response: " . $response->body());
+                $isSent = $response->successful();
+            } catch (\Exception $e) {
+                logger("Gagal kirim WA OTP via Fonnte: " . $e->getMessage());
+            }
+        }
+
         logger("OTP untuk {$request->phone_number}: {$otp}");
 
-        return response()->json(['message' => 'OTP dikirim.', 'dev_otp' => app()->isLocal() ? $otp : null]);
+        // Tampilkan dev_otp jika local env ATAU Fonnte token belum dipasang
+        $shouldShowDevOtp = app()->isLocal() || !$whatsappToken || !$isSent;
+
+        return response()->json([
+            'message' => $isSent ? 'OTP dikirim via WhatsApp.' : 'OTP digenerate.', 
+            'dev_otp' => $shouldShowDevOtp ? $otp : null
+        ]);
     }
 
     public function verifyOtp(Request $request): JsonResponse
     {
         $v = Validator::make($request->all(), [
             'phone_number' => 'required|string',
-            'merchant_id' => 'required|uuid|exists:merchants,id',
-            'otp_code' => 'required|string|size:6',
+            'merchant_id'  => 'required|uuid|exists:merchants,id',
+            'otp_code'     => 'required|string|size:6',
+            'name'         => 'nullable|string|max:100',
         ]);
         if ($v->fails()) return response()->json(['errors' => $v->errors()], 422);
 
@@ -237,9 +270,17 @@ class AuthController extends Controller
         // Buat atau temukan customer
         $customer = Customer::firstOrCreate(
             ['phone_number' => $request->phone_number, 'merchant_id' => $request->merchant_id],
-            ['last_visit_at' => now()]
+            [
+                'name' => $request->name ?? null,
+                'last_visit_at' => now()
+            ]
         );
-        $customer->update(['last_visit_at' => now()]);
+        
+        $updateData = ['last_visit_at' => now()];
+        if ($request->filled('name')) {
+            $updateData['name'] = $request->name;
+        }
+        $customer->update($updateData);
 
         return response()->json([
             'message' => 'Verifikasi berhasil.',

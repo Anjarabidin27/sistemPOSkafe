@@ -38,7 +38,8 @@ class TableController extends Controller
         ]);
 
         $merchant = $request->user()->merchant;
-        $qrUrl = "http://localhost:5174/{$merchant->slug}/{$table->qr_token}";
+        $customerAppUrl = rtrim(env('CUSTOMER_APP_URL', 'http://localhost:5174'), '/');
+        $qrUrl = "{$customerAppUrl}/{$merchant->slug}/{$table->qr_token}";
         $table->update(['qr_code_url' => $qrUrl]);
 
         return response()->json(['table' => $table], 201);
@@ -69,7 +70,8 @@ class TableController extends Controller
         $table = Table::where('merchant_id', $request->user()->merchant_id)->findOrFail($id);
         $table->regenerateQrToken();
         $merchant = $request->user()->merchant;
-        $qrUrl = "http://localhost:5174/{$merchant->slug}/{$table->qr_token}";
+        $customerAppUrl = rtrim(env('CUSTOMER_APP_URL', 'http://localhost:5174'), '/');
+        $qrUrl = "{$customerAppUrl}/{$merchant->slug}/{$table->qr_token}";
         $table->update(['qr_code_url' => $qrUrl]);
         return response()->json(['table' => $table, 'message' => 'QR code berhasil diperbarui.']);
     }

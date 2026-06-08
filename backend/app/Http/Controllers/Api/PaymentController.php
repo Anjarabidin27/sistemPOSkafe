@@ -66,36 +66,59 @@ class PaymentController extends Controller
         ]);
     }
 
-    // ─── PROSES PEMBAYARAN QRIS (MOCK / SANDBOX) ─────────────────────────────
+    // ─── PROSES PEMBAYARAN QRIS (kasir/owner — auth required) ────────────────
 
     public function initiateQris(Request $request, string $orderId): JsonResponse
     {
-        $order = Order::where('merchant_id',
-                $request->user()?->merchant_id ?? $request->merchant_id)
+        $merchantId = $request->user()?->merchant_id;
+
+        $order = Order::where('merchant_id', $merchantId)
             ->whereIn('status', ['created', 'confirmed'])
             ->findOrFail($orderId);
 
-        // Mock QRIS URL — ganti dengan Midtrans/Xendit di produksi
-        $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=SMARTPOS-{$order->order_number}-{$order->grand_total}";
+        return $this->generateQrisPayment($order);
+    }
+
+    // ─── PROSES PEMBAYARAN QRIS (public — customer self-pay) ─────────────────
+
+    public function publicInitiateQris(Request $request, string $orderId): JsonResponse
+    {
+        // Customer tidak butuh auth, cukup order ID yang valid
+        $order = Order::whereIn('status', ['created', 'confirmed'])
+            ->findOrFail($orderId);
+
+        return $this->generateQrisPayment($order);
+    }
+
+    private function generateQrisPayment(Order $order): JsonResponse
+    {
+        $merchant = \App\Models\Merchant::find($order->merchant_id);
+        
+        if ($merchant && $merchant->qris_image_url) {
+            $qrUrl = $merchant->qris_image_url;
+        } else {
+            // Mock QRIS URL — ganti dengan Midtrans/Xendit di produksi
+            $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=SMARTPOS-{$order->order_number}-{$order->grand_total}";
+        }
         $expiresAt = now()->addMinutes(15);
 
         $payment = Payment::updateOrCreate(
             ['order_id' => $order->id],
             [
-                'method'          => 'qris',
-                'status'          => 'pending',
-                'amount'          => $order->grand_total,
-                'gateway_qr_url'  => $qrUrl,
+                'method'            => 'qris',
+                'status'            => 'pending',
+                'amount'            => $order->grand_total,
+                'gateway_qr_url'    => $qrUrl,
                 'gateway_reference' => 'MOCK-' . strtoupper(uniqid()),
-                'expires_at'      => $expiresAt,
+                'expires_at'        => $expiresAt,
             ]
         );
 
         return response()->json([
-            'payment'     => $payment,
-            'qr_url'      => $qrUrl,
-            'expires_at'  => $expiresAt,
-            'amount'      => $order->grand_total,
+            'payment'    => $payment,
+            'qr_url'     => $qrUrl,
+            'expires_at' => $expiresAt,
+            'amount'     => $order->grand_total,
         ]);
     }
 
@@ -125,7 +148,6 @@ class PaymentController extends Controller
 
     public function webhookQris(Request $request): JsonResponse
     {
-        // TODO: Validasi signature dari payment gateway
         $reference = $request->order_id ?? $request->reference;
         $transactionStatus = $request->transaction_status ?? $request->status;
 

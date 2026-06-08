@@ -11,22 +11,313 @@ interface Table {
 }
 
 /* ─── QR Modal ────────────────────────────────────────────── */
-function QrModal({ table, onClose }: { table: Table; onClose: () => void }) {
+function QrModal({ table, brandColor, merchantName, onClose }: { table: Table; brandColor: string; merchantName: string; onClose: () => void }) {
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(table.qr_code_url)}`
+  const [downloading, setDownloading] = useState(false)
+
+  const handleDownload = () => {
+    setDownloading(true)
+    const toastId = toast.loading('Memproses gambar QR premium...')
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 600
+    canvas.height = 900
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      toast.dismiss(toastId)
+      toast.error('Gagal membuat canvas.')
+      setDownloading(false)
+      return
+    }
+
+    // Background
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, 600, 900)
+
+    // Border
+    ctx.strokeStyle = brandColor
+    ctx.lineWidth = 14
+    ctx.strokeRect(7, 7, 586, 886)
+
+    // Header band
+    ctx.fillStyle = brandColor
+    ctx.fillRect(14, 14, 572, 130)
+
+    // Merchant name
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 36px "Plus Jakarta Sans", "Inter", sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(merchantName.toUpperCase(), 300, 65)
+
+    // Subtitle
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'
+    ctx.font = '500 16px "Plus Jakarta Sans", "Inter", sans-serif'
+    ctx.fillText('Silakan pesan langsung dari meja Anda', 300, 110)
+
+    // Badge meja
+    ctx.fillStyle = brandColor
+    const badgeX = 170
+    const badgeY = 175
+    const badgeW = 260
+    const badgeH = 75
+    const r = 20
+    ctx.beginPath()
+    ctx.moveTo(badgeX + r, badgeY)
+    ctx.lineTo(badgeX + badgeW - r, badgeY)
+    ctx.quadraticCurveTo(badgeX + badgeW, badgeY, badgeX + badgeW, badgeY + r)
+    ctx.lineTo(badgeX + badgeW, badgeY + badgeH - r)
+    ctx.quadraticCurveTo(badgeX + badgeW, badgeY + badgeH, badgeX + badgeW - r, badgeY + badgeH)
+    ctx.lineTo(badgeX + r, badgeY + badgeH)
+    ctx.quadraticCurveTo(badgeX, badgeY + badgeH, badgeX, badgeY + badgeH - r)
+    ctx.lineTo(badgeX, badgeY + r)
+    ctx.quadraticCurveTo(badgeX, badgeY, badgeX + r, badgeY)
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = '900 34px "Plus Jakarta Sans", "Inter", sans-serif'
+    ctx.fillText(`MEJA ${table.table_number}`, 300, 212)
+
+    // QR Code Container
+    ctx.fillStyle = '#f8fafc'
+    ctx.strokeStyle = '#e2e8f0'
+    ctx.lineWidth = 3
+    ctx.setLineDash([8, 8])
+    ctx.strokeRect(130, 275, 340, 340)
+    ctx.setLineDash([])
+    ctx.fillRect(131, 276, 338, 338)
+
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      ctx.drawImage(img, 155, 300, 290, 290)
+
+      // Steps box
+      ctx.fillStyle = '#f8fafc'
+      const stepsX = 45
+      const stepsY = 645
+      const stepsW = 510
+      const stepsH = 175
+      ctx.beginPath()
+      ctx.moveTo(stepsX + 16, stepsY)
+      ctx.lineTo(stepsX + stepsW - 16, stepsY)
+      ctx.quadraticCurveTo(stepsX + stepsW, stepsY, stepsX + stepsW, stepsY + 16)
+      ctx.lineTo(stepsX + stepsW, stepsY + stepsH - 16)
+      ctx.quadraticCurveTo(stepsX + stepsW, stepsY + stepsH, stepsX + stepsW - 16, stepsY + stepsH)
+      ctx.lineTo(stepsX + 16, stepsY + stepsH)
+      ctx.quadraticCurveTo(stepsX, stepsY + stepsH, stepsX, stepsY + stepsH - 16)
+      ctx.lineTo(stepsX, stepsY + 16)
+      ctx.quadraticCurveTo(stepsX, stepsY, stepsX + 16, stepsY)
+      ctx.closePath()
+      ctx.fill()
+
+      const drawStep = (num: number, text: string, yPos: number) => {
+        ctx.fillStyle = brandColor
+        ctx.beginPath()
+        ctx.arc(85, yPos, 13, 0, Math.PI * 2)
+        ctx.fill()
+
+        ctx.fillStyle = '#ffffff'
+        ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif'
+        ctx.fillText(num.toString(), 85, yPos)
+
+        ctx.fillStyle = '#334155'
+        ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif'
+        ctx.textAlign = 'left'
+        ctx.fillText(text, 115, yPos)
+        ctx.textAlign = 'center'
+      }
+
+      drawStep(1, 'Scan QR Code dengan kamera handphone Anda', 680)
+      drawStep(2, 'Pilih menu makanan, minuman & isi catatan', 728)
+      drawStep(3, 'Kirim pesanan. Makanan langsung diantar!', 776)
+
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = '12px monospace'
+      ctx.fillText(table.qr_code_url, 300, 855)
+
+      try {
+        const url = canvas.toDataURL('image/png')
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `qr-meja-${table.table_number}.png`
+        link.click()
+        toast.dismiss(toastId)
+        toast.success('Flyer QR berhasil diunduh! 🚀')
+      } catch (err) {
+        console.error(err)
+        window.open(qrImageUrl, '_blank')
+        toast.dismiss(toastId)
+        toast.success('QR Code dibuka di tab baru.')
+      } finally {
+        setDownloading(false)
+      }
+    }
+
+    img.onerror = () => {
+      window.open(qrImageUrl, '_blank')
+      toast.dismiss(toastId)
+      toast.error('Gagal memuat gambar QR ber-CORS. Membuka di tab baru.')
+      setDownloading(false)
+    }
+
+    img.src = qrImageUrl
+  }
 
   const handlePrint = () => {
     const win = window.open('', '_blank')
     if (!win) return
     win.document.write(`
-      <html><head><title>QR Meja ${table.table_number}</title>
-      <style>body{font-family:sans-serif;text-align:center;padding:20px} h2{margin-bottom:4px} p{color:#666;font-size:14px;margin-top:4px}</style>
-      </head><body>
-      <h2>Meja ${table.table_number}</h2>
-      <p>Scan untuk memesan</p>
-      <img src="${qrImageUrl}" style="margin:16px auto;display:block" />
-      <p style="font-size:12px">${table.qr_code_url}</p>
-      <script>window.onload=()=>window.print()</script>
-      </body></html>
+      <html>
+      <head>
+        <title>QR Meja ${table.table_number}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
+        <style>
+          @media print {
+            body { margin: 0; padding: 0; background: none; }
+            .no-print { display: none; }
+          }
+          body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+          }
+          .table-tent {
+            width: 380px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border: 5px solid ${brandColor};
+            padding: 36px 28px;
+            text-align: center;
+            position: relative;
+            box-sizing: border-box;
+          }
+          .header-title {
+            font-size: 20px;
+            font-weight: 900;
+            color: #0f172a;
+            margin: 0 0 6px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+          .welcome-text {
+            font-size: 13px;
+            color: #64748b;
+            margin: 0 0 24px 0;
+            font-weight: 500;
+          }
+          .badge-meja {
+            display: inline-block;
+            background: ${brandColor};
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 900;
+            padding: 8px 36px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px ${brandColor}33;
+          }
+          .qr-container {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            display: inline-block;
+            margin-bottom: 24px;
+            border: 2px dashed #cbd5e1;
+          }
+          .qr-image {
+            width: 210px;
+            height: 210px;
+            display: block;
+          }
+          .step-container {
+            text-align: left;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 8px;
+          }
+          .step-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+          }
+          .step-item:last-child {
+            margin-bottom: 0;
+          }
+          .step-number {
+            width: 20px;
+            height: 20px;
+            background: ${brandColor};
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 900;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          .step-text {
+            font-size: 11.5px;
+            color: #334155;
+            font-weight: 700;
+            line-height: 1.4;
+          }
+          .footer-url {
+            font-size: 9px;
+            color: #94a3b8;
+            font-family: monospace;
+            word-break: break-all;
+            margin-top: 24px;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="table-tent">
+          <div class="header-title">${merchantName}</div>
+          <div class="welcome-text">Silakan pesan langsung dari meja Anda</div>
+          
+          <div class="badge-meja">MEJA ${table.table_number}</div>
+          
+          <div class="qr-container">
+            <img class="qr-image" src="${qrImageUrl}" alt="QR Code" />
+          </div>
+          
+          <div class="step-container">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-text">Scan QR Code dengan kamera handphone Anda</div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-text">Pilih menu makanan, minuman, dan tentukan opsi catatan</div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-text">Kirim pesanan. Makanan akan langsung diantar ke meja!</div>
+            </div>
+          </div>
+          
+          <div class="footer-url">${table.qr_code_url}</div>
+        </div>
+        <script>
+          window.onload = () => {
+            setTimeout(() => {
+              window.print();
+            }, 500);
+          }
+        </script>
+      </body>
+      </html>
     `)
     win.document.close()
   }
@@ -46,12 +337,12 @@ function QrModal({ table, onClose }: { table: Table; onClose: () => void }) {
         <div className="grid grid-cols-2 gap-2">
           <button onClick={handlePrint}
             className="py-2.5 rounded-xl border border-indigo-300 text-indigo-600 text-sm font-medium hover:bg-indigo-50 transition">
-            🖨️ Print
+            🖨️ Print Flyer
           </button>
-          <a href={qrImageUrl} download={`qr-meja-${table.table_number}.png`}
-            className="py-2.5 rounded-xl bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-600 transition flex items-center justify-center">
-            ⬇️ Unduh
-          </a>
+          <button onClick={handleDownload} disabled={downloading}
+            className="py-2.5 rounded-xl bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-600 transition flex items-center justify-center gap-1.5 disabled:opacity-65">
+            {downloading ? <Loader2 size={14} className="animate-spin" /> : '⬇️ Unduh'}
+          </button>
         </div>
       </div>
     </div>
@@ -115,7 +406,12 @@ export default function TablesPage() {
   const [editTable, setEditTable] = useState<Table | null>(null)
   const [qrTable, setQrTable] = useState<Table | null>(null)
 
-
+  const { data: merchantData } = useQuery({
+    queryKey: ['merchant-settings'],
+    queryFn: () => api.get('/merchant/settings').then(r => r.data)
+  })
+  const brandColor = merchantData?.merchant?.brand_color || '#6366f1'
+  const merchantName = merchantData?.merchant?.name || 'Kafe Budi'
 
   const { data, isLoading } = useQuery({
     queryKey: ['tables'],
@@ -228,7 +524,7 @@ export default function TablesPage() {
         <TableModal table={editTable} onClose={() => { setShowModal(false); setEditTable(null) }}
           onSaved={() => { qc.invalidateQueries({ queryKey: ['tables'] }); setShowModal(false); setEditTable(null) }} />
       )}
-      {qrTable && <QrModal table={qrTable} onClose={() => setQrTable(null)} />}
+      {qrTable && <QrModal table={qrTable} brandColor={brandColor} merchantName={merchantName} onClose={() => setQrTable(null)} />}
     </div>
   )
 }

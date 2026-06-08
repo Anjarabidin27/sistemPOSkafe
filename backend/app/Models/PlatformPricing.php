@@ -11,7 +11,7 @@ class PlatformPricing extends Model
 
     protected $table = 'platform_pricing';
 
-    protected $fillable = ['key', 'label', 'value', 'currency', 'notes', 'updated_by'];
+    protected $fillable = ['key', 'label', 'value', 'text_value', 'currency', 'notes', 'updated_by'];
 
     protected $casts = ['value' => 'decimal:2'];
 }

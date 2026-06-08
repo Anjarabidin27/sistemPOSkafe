@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import api from '../../lib/api'
 import { useNavigate } from 'react-router-dom'
 import {
-    Building2, Users, TrendingUp, ShoppingBag, Search,
+    Building2, TrendingUp, ShoppingBag, Search,
     ChevronRight, ArrowUpRight, Globe, Clock, CheckCircle2, XCircle, AlertCircle
 } from 'lucide-react'
 

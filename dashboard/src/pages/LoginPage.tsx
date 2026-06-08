@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import api from '../lib/api'
@@ -29,25 +29,25 @@ export default function LoginPage() {
 
     const roles = {
         owner: {
-            title: 'Owner Control',
+            title: 'Kontrol Owner',
             email: 'owner@kafebudi.id',
-            desc: 'Monitor revenue & stocks.',
+            desc: 'Pantau omset & stok produk.',
             icon: <LayoutDashboard size={20} />,
             color: 'bg-indigo-600',
             glow: 'shadow-indigo-500/20'
         },
         kasir: {
-            title: 'Cashier POS',
+            title: 'POS Kasir',
             email: 'kasir@kafebudi.id',
-            desc: 'Fast transactions & orders.',
+            desc: 'Transaksi cepat & antrean.',
             icon: <ShoppingCart size={20} />,
             color: 'bg-emerald-600',
             glow: 'shadow-emerald-500/20'
         },
         admin: {
-            title: 'Infrastructure',
+            title: 'Infrastruktur',
             email: 'admin@smartpos.id',
-            desc: 'Global platform settings.',
+            desc: 'Pengaturan platform global.',
             icon: <Database size={20} />,
             color: 'bg-fuchsia-600',
             glow: 'shadow-fuchsia-500/20'
@@ -65,22 +65,22 @@ export default function LoginPage() {
         try {
             const { data } = await api.post('/auth/login', form)
             setAuth(data.token, data.user)
-            toast.success(`Access Authorized. Welcome back!`)
+            toast.success(`Akses disetujui. Selamat datang kembali!`)
             if (data.user.role === 'super_admin') navigate('/super-admin')
             else if (data.user.role === 'kasir') navigate('/pos')
             else navigate('/dashboard')
         } catch (err: any) {
-            toast.error(err.response?.data?.message || 'Login failed.')
+            toast.error(err.response?.data?.message || 'Gagal masuk. Periksa email & password.')
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <div className="h-screen w-screen bg-slate-50 flex items-center justify-center p-4 lg:p-8 font-['Outfit'] overflow-hidden selection:bg-slate-900 selection:text-white">
+        <div className="min-h-screen w-screen bg-slate-50 flex items-center justify-center p-4 lg:p-8 font-['Outfit'] overflow-y-auto selection:bg-slate-900 selection:text-white">
             
             {/* INOVASI : Zero Scroll Viewport Design */}
-            <div className="w-full max-w-[1100px] h-full lg:h-[680px] flex flex-col lg:flex-row bg-white rounded-[2.5rem] shadow-[0_32px_128px_-32px_rgba(0,0,0,0.12)] border border-white overflow-hidden relative">
+            <div className="w-full max-w-[1100px] h-auto lg:h-[680px] flex flex-col lg:flex-row bg-white rounded-[2.5rem] shadow-[0_32px_128px_-32px_rgba(0,0,0,0.12)] border border-white overflow-hidden relative my-6 lg:my-0">
                 
                 {/* Visual HUD (Side) - Fixed Height constraints */}
                 <div className="hidden lg:flex lg:w-[40%] bg-slate-950 p-10 flex-col justify-between relative overflow-hidden">
@@ -96,16 +96,16 @@ export default function LoginPage() {
 
                         <div className="space-y-6">
                             <h2 className="text-4xl font-black text-white leading-tight tracking-tight italic">
-                               Management <br /> <span className="text-slate-400">Simplified.</span>
+                               Manajemen <br /> <span className="text-slate-400">Lebih Mudah.</span>
                             </h2>
                             <div className="space-y-4">
                                 <div className="flex gap-4 items-center group">
                                     <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white"><Zap size={16} /></div>
-                                    <p className="text-slate-400 text-sm font-medium">Auto-sync with Cloud Engine</p>
+                                    <p className="text-slate-400 text-sm font-medium">Sinkronisasi Awan Otomatis</p>
                                 </div>
                                 <div className="flex gap-4 items-center group">
                                     <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white"><ShieldCheck size={16} /></div>
-                                    <p className="text-slate-400 text-sm font-medium">Enterprise Grade Security</p>
+                                    <p className="text-slate-400 text-sm font-medium">Keamanan Tingkat Enterprise</p>
                                 </div>
                             </div>
                         </div>
@@ -113,7 +113,7 @@ export default function LoginPage() {
 
                     {/* Role Selection HUD - Compact */}
                     <div className="relative z-10 space-y-3">
-                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] ml-1">Account Select</p>
+                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] ml-1">PILIH AKUN DEMO</p>
                         <div className="space-y-2">
                              {(['owner', 'kasir', 'admin'] as const).map(r => (
                                  <button key={r} onClick={() => selectRole(r)}
@@ -135,38 +135,58 @@ export default function LoginPage() {
                 </div>
 
                 {/* Main Interaction Form - Optimized vertical spacing */}
-                <div className="flex-1 p-8 lg:p-14 flex flex-col justify-center relative bg-white overflow-hidden lg:max-h-full">
-                    <div className="mb-8">
+                <div className="flex-1 p-6 sm:p-10 lg:p-14 flex flex-col justify-center relative bg-white overflow-hidden lg:max-h-full">
+                    <div className="mb-6 lg:mb-8">
                         <div className="flex items-center gap-2 mb-2 lg:hidden">
                              <Coffee className="text-slate-950" size={20} />
                              <span className="font-black">SMART POS</span>
                         </div>
-                        <h3 className="text-3xl font-black text-slate-900 mb-1 tracking-tight">Login Portal</h3>
+                        <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-1 tracking-tight">Portal Masuk</h3>
                         <p className="text-slate-400 font-medium text-sm">Masuk untuk mengelola operasional hari ini.</p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-5 animate-in slide-in-from-right-4 duration-700">
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Registered Identifier</label>
+                    {/* Mobile-only Quick Account Select */}
+                    <div className="lg:hidden mb-6 bg-slate-50/50 p-3 rounded-2xl border border-slate-100">
+                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2.5 ml-1 text-center">Pilih Akun Demo (Ketuk Cepat)</p>
+                        <div className="grid grid-cols-3 gap-2">
+                             {(['owner', 'kasir', 'admin'] as const).map(r => (
+                                 <button key={r} type="button" onClick={() => selectRole(r)}
+                                    className={`py-2 px-1 rounded-xl border flex flex-col items-center gap-1 transition-all duration-300 active:scale-95 ${
+                                        role === r 
+                                        ? 'bg-slate-950 border-slate-950 text-white shadow-md' 
+                                        : 'border-slate-200/60 bg-white text-slate-600 hover:bg-slate-50'
+                                    }`}>
+                                    <div className={`p-1.5 rounded-lg ${role === r ? 'bg-white/20 text-white' : `${roles[r].color} text-white`}`}>
+                                         {roles[r].icon}
+                                    </div>
+                                    <span className="text-[9px] font-black uppercase tracking-wider">{r}</span>
+                                 </button>
+                             ))}
+                        </div>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 animate-in slide-in-from-right-4 duration-700">
+                        <div className="space-y-1.5">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Alamat Email Terdaftar</label>
                             <input
                                 type="email" required
                                 value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
                                 placeholder="nama@merchant.id"
-                                className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-slate-900 focus:outline-none transition-all duration-300 font-bold text-slate-800"
+                                className="w-full px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-slate-900 focus:outline-none transition-all duration-300 font-bold text-slate-800 text-sm sm:text-base"
                             />
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <div className="flex justify-between items-center ml-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Security Key</label>
-                                <button type="button" className="text-[10px] font-black text-slate-300 hover:text-slate-950 transition-colors uppercase tracking-[0.1em]">Lupa Password?</button>
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Kata Sandi Keamanan</label>
+                                <button type="button" className="text-[10px] font-black text-slate-300 hover:text-slate-950 transition-colors uppercase tracking-[0.1em]">Lupa Kata Sandi?</button>
                             </div>
                             <div className="relative group">
                                 <input
                                     type={showPass ? 'text' : 'password'} required
                                     value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
                                     placeholder="••••••••"
-                                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-slate-900 focus:outline-none transition-all duration-300 font-bold text-slate-800 pr-14"
+                                    className="w-full px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-slate-900 focus:outline-none transition-all duration-300 font-bold text-slate-800 pr-14 text-sm sm:text-base"
                                 />
                                 <button type="button" onClick={() => setShowPass(!showPass)}
                                     className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-950 transition-all">
@@ -178,13 +198,13 @@ export default function LoginPage() {
                         <button 
                             type="submit" 
                             disabled={loading}
-                            className="w-full py-5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-[0.4em] transition-all transform active:scale-[0.98] shadow-2xl shadow-slate-200 flex items-center justify-center gap-3 group relative overflow-hidden"
+                            className="w-full py-4 sm:py-5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-[0.4em] transition-all transform active:scale-[0.98] shadow-2xl shadow-slate-200 flex items-center justify-center gap-3 group relative overflow-hidden"
                         >
                             {loading ? (
                                 <Loader2 className="animate-spin" size={20} />
                             ) : (
                                 <>
-                                    <span>Authorize Access</span>
+                                    <span>Masuk Sekarang</span>
                                     <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
                                 </>
                             )}

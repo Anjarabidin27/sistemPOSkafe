@@ -4,19 +4,10 @@ import { useAuthStore } from '../store/authStore'
 import api from '../lib/api'
 import toast from 'react-hot-toast'
 import { 
-  ShoppingBag, 
-  Mail, 
-  Lock, 
-  User, 
-  ShieldCheck, 
+  ShoppingBag,
   ArrowRight, 
   ArrowLeft,
   Loader2, 
-  CheckCircle2,
-  Store,
-  Phone,
-  Zap,
-  Globe,
   Star
 } from 'lucide-react'
 

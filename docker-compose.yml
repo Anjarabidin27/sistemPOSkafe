@@ -1,0 +1,76 @@
+version: '3.9'
+
+services:
+  # Laravel PHP-FPM Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smart_pos_backend
+    restart: unless-stopped
+    volumes:
+      - app_code:/var/www/html
+      - backend_storage:/var/www/html/storage
+    networks:
+      - sihadir_net
+    environment:
+      APP_NAME: "Smart POS"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: base64:fxajFXKyaOGR0PQhkeQEMHut9b2VxOZqVx0le3nrVBE=
+      APP_URL: https://api.kasirq-cafe.web.id
+      CUSTOMER_APP_URL: https://kasirq-cafe.web.id
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: smart_pos
+      DB_USERNAME: root
+      DB_PASSWORD: sihadir_root
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+
+  # Nginx Service for Laravel API
+  backend_web:
+    image: nginx:alpine
+    container_name: smart_pos_backend_web
+    restart: unless-stopped
+    volumes:
+      - ./nginx/backend.conf:/etc/nginx/conf.d/default.conf
+      # We share the public folder from backend by copying it in Dockerfile or mounting it.
+      # But since backend has the code inside /var/www/html, we can use volumes_from backend or just mount a shared volume.
+      # Actually, since it's an API, Nginx only needs access to public/index.php, which we can resolve by sharing /var/www/html.
+      - app_code:/var/www/html
+    depends_on:
+      - backend
+    networks:
+      - sihadir_net
+
+  # Customer App Frontend Service
+  customer_app:
+    build:
+      context: ./customer-app
+      dockerfile: Dockerfile
+    container_name: smart_pos_customer
+    restart: unless-stopped
+    networks:
+      - sihadir_net
+
+  # Dashboard App Frontend Service
+  dashboard_app:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: smart_pos_dashboard
+    restart: unless-stopped
+    networks:
+      - sihadir_net
+
+networks:
+  sihadir_net:
+    name: sihadir_sihadir_net
+    external: true
+
+volumes:
+  backend_storage:
+  app_code:

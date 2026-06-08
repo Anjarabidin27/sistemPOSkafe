@@ -25,6 +25,33 @@ export default function CartPage() {
   const [qrisModal, setQrisModal] = useState<{ qr_url: string; order_id: string; order_number: string } | null>(null)
   const [transferModal, setTransferModal] = useState<{ order_id: string; order_number: string } | null>(null)
 
+  const [menuItems, setMenuItems] = useState<any[]>([])
+  useEffect(() => {
+    if (merchantSlug) {
+      api.get(`/public/menu/${merchantSlug}`)
+        .then(r => setMenuItems(r.data.items || []))
+        .catch(() => {})
+    }
+  }, [merchantSlug])
+
+  const getItemColor = (menuItemId: string) => {
+    const item = menuItems.find(i => i.id === menuItemId)
+    if (!item) return '#6366F1'
+    const name = item.name.toLowerCase()
+    if (name.includes('minum') || name.includes('kopi') || name.includes('es') || name.includes('jus') || name.includes('drink') || name.includes('teh') || name.includes('tea')) return '#3B82F6' // Sky Blue
+    if (name.includes('snack') || name.includes('cemilan') || name.includes('goreng') || name.includes('side') || name.includes('krupuk') || name.includes('kerupuk')) return '#8B5CF6' // Purple
+    if (name.includes('makan') || name.includes('utama') || name.includes('nasi') || name.includes('mie') || name.includes('food') || name.includes('ayam') || name.includes('sate') || name.includes('bakso')) return '#EF4444' // Red / Crimson
+    if (name.includes('dessert') || name.includes('manis') || name.includes('kue') || name.includes('roti') || name.includes('pisang')) return '#EC4899' // Pink / Rose
+    if (name.includes('sayur') || name.includes('salad') || name.includes('sehat')) return '#10B981' // Emerald Green
+    return '#F59E0B' // Amber
+  }
+
+  const getMethodColor = (val: PaymentMethod) => {
+    if (val === 'qris') return '#10B981'
+    if (val === 'transfer') return '#F43F5E'
+    return '#6366F1'
+  }
+
   // Token login & Poin
   const customerToken = sessionStorage.getItem('customer_token')
   const [pointsBalance, setPointsBalance] = useState(0)
@@ -78,6 +105,17 @@ export default function CartPage() {
 
   const handlePlaceOrder = async () => {
     if (items.length === 0) { toast.error('Keranjang masih kosong.'); return }
+
+    // Enforce login before ordering (for promos and customer tracking)
+    if (!customerToken || customerToken === 'dev-skip-token') {
+      toast('Silakan masukkan nomor HP terlebih dahulu untuk kemudahan pesanan & promo! 📱', { icon: '🔑', duration: 2500 })
+      sessionStorage.setItem('otp_return_to', `/${merchantSlug}/${tableToken}/cart`)
+      setTimeout(() => {
+        navigate(`/${merchantSlug}/${tableToken}/otp`)
+      }, 1000)
+      return
+    }
+
     setLoading(true)
     try {
       const { data } = await api.post('/public/orders', {
@@ -109,10 +147,8 @@ export default function CartPage() {
           navigate(`/${merchantSlug}/${tableToken}/order/${orderId}/status`, { replace: true })
           return
         }
-        clearCart()
       } else if (paymentMethod === 'transfer') {
         setTransferModal({ order_id: orderId, order_number: orderNumber })
-        clearCart()
         toast.success('Pesanan diterima! Selesaikan transfer ya. 📱')
       } else {
         clearCart()
@@ -128,7 +164,7 @@ export default function CartPage() {
 
   const primaryColor = brandColor || '#00AA5B' // Gojek green base
 
-  if (items.length === 0) {
+  if (items.length === 0 && !qrisModal && !transferModal) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-5 text-center fade-in">
         <div className="w-40 h-40 mb-6 relative">
@@ -150,7 +186,7 @@ export default function CartPage() {
     <div className="min-h-screen bg-slate-100 pb-40 font-sans fade-in" style={{ '--brand': primaryColor } as any}>
       
       {/* ── HEADER ── */}
-      <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-sm">
+      <div className="sticky top-0 z-30 bg-white shadow-sm">
         <div className="flex items-center gap-3 px-4 py-4">
           <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-full hover:bg-slate-100 transition-colors">
             <ArrowLeft size={20} className="text-slate-800" />
@@ -159,7 +195,7 @@ export default function CartPage() {
             <h1 className="font-black text-slate-800 text-lg leading-tight">Konfirmasi Pesanan</h1>
             <p className="text-xs font-semibold text-slate-500">{merchantName}</p>
           </div>
-          <div className="px-3 py-1 rounded-full text-xs font-bold text-white shadow-sm pop-in" style={{ background: primaryColor }}>
+          <div className="px-3 py-1 rounded-full text-xs font-black text-white shadow-sm pop-in bg-[#1E293B]">
             Meja {tableNumber}
           </div>
         </div>
@@ -211,21 +247,21 @@ export default function CartPage() {
                 className={`w-full flex items-center gap-3 p-4 rounded-2xl border-2 text-left transition-all ${
                   paymentMethod === val ? 'shadow-md' : 'border-slate-100 bg-slate-50'
                 }`}
-                style={paymentMethod === val ? { borderColor: primaryColor, background: `${primaryColor}08` } : {}}>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: paymentMethod === val ? `${primaryColor}18` : '#f1f5f9' }}>
-                  <Icon size={18} style={{ color: paymentMethod === val ? primaryColor : '#94a3b8' }} />
+                style={paymentMethod === val ? { borderColor: getMethodColor(val), background: `${getMethodColor(val)}08` } : {}}>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: paymentMethod === val ? `${getMethodColor(val)}18` : '#f1f5f9' }}>
+                  <Icon size={18} style={{ color: paymentMethod === val ? getMethodColor(val) : '#94a3b8' }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className={`font-bold text-[13px] ${paymentMethod === val ? 'text-slate-900' : 'text-slate-600'}`}>{label}</p>
-                    {badge && <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full text-white" style={{ background: primaryColor }}>{badge}</span>}
+                    {badge && <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full text-white animate-pulse" style={{ background: getMethodColor(val) }}>{badge}</span>}
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5">{sub}</p>
                 </div>
                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
                   paymentMethod === val ? 'border-current' : 'border-slate-300'
-                }`} style={paymentMethod === val ? { borderColor: primaryColor } : {}}>
-                  {paymentMethod === val && <div className="w-2.5 h-2.5 rounded-full" style={{ background: primaryColor }} />}
+                }`} style={paymentMethod === val ? { borderColor: getMethodColor(val) } : {}}>
+                  {paymentMethod === val && <div className="w-2.5 h-2.5 rounded-full" style={{ background: getMethodColor(val) }} />}
                 </div>
               </button>
             ))}
@@ -242,61 +278,74 @@ export default function CartPage() {
           </div>
           
           <div className="divide-y divide-slate-100">
-            {items.map(item => (
-              <div key={item.menu_item_id} className="p-5 relative transition-colors hover:bg-slate-50">
-                <div className="flex gap-4">
-                  {/* QTY Control GoFood Style (stacked) */}
-                  <div className="flex flex-col items-center justify-between bg-slate-50  rounded-full p-1 border border-slate-200 shrink-0 h-[88px] w-9">
-                    <button onClick={() => updateQty(item.menu_item_id, item.quantity + 1)}
-                      className="w-7 h-7 rounded-full flex items-center justify-center active:scale-90 transition-transform"
-                      style={{ color: primaryColor }}>
-                      <Plus size={14} />
-                    </button>
-                    <span className="font-black text-sm text-slate-800">{item.quantity}</span>
-                    <button onClick={() => updateQty(item.menu_item_id, item.quantity - 1)}
-                      className="w-7 h-7 rounded-full bg-white shadow flex items-center justify-center active:scale-90 transition-transform text-slate-600">
-                      {item.quantity === 1 ? <Trash2 size={12} className="text-red-500" /> : <Minus size={14} />}
-                    </button>
-                  </div>
+            {items.map(item => {
+              const itemColor = getItemColor(item.menu_item_id)
+              const photoUrl = menuItems.find(i => i.id === item.menu_item_id)?.photo_url
+              return (
+                <div key={item.menu_item_id} className="p-4 relative transition-colors hover:bg-slate-50">
+                  <div className="flex gap-3">
+                    {/* Photo */}
+                    <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 shadow-sm">
+                      <img 
+                        src={photoUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80'} 
+                        className="w-full h-full object-cover" 
+                        alt={item.name} 
+                      />
+                    </div>
 
-                  <div className="flex-1 min-w-0 py-1">
-                    <h3 className="font-bold text-slate-800 text-sm mb-1 leading-tight pr-4">{item.name}</h3>
-                    <p className="font-black text-sm mb-2" style={{ color: primaryColor }}>{formatRp(item.price)}</p>
-                    
-                    {/* Notes Inline Display */}
-                    {item.notes && notesItem !== item.menu_item_id && (
-                      <div className="bg-amber-50 rounded-lg px-3 py-2 mt-1 mb-2 border border-amber-100/50">
-                        <p className="text-xs text-amber-800 font-medium italic">"{item.notes}"</p>
-                      </div>
-                    )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-slate-800 text-[13px] leading-tight pr-4">{item.name}</h3>
+                      <p className="font-black text-[12.5px] mt-1" style={{ color: itemColor }}>{formatRp(item.price)}</p>
+                      
+                      {/* Notes Inline Display */}
+                      {item.notes && notesItem !== item.menu_item_id && (
+                        <div className="bg-slate-50 rounded-lg px-2 py-1 mt-1.5 border border-slate-100">
+                          <p className="text-[11px] text-slate-500 font-medium italic">"{item.notes}"</p>
+                        </div>
+                      )}
 
-                    {/* Notes Input/Toggle */}
-                    {notesItem === item.menu_item_id ? (
-                      <div className="mt-2 animate-fade-in">
-                        <textarea
-                          defaultValue={item.notes}
-                          onBlur={e => { updateNotes(item.menu_item_id, e.target.value); setNotesItem(null) }}
-                          autoFocus
-                          placeholder="Cth: Nasi setengah, sambal dipisah..."
-                          rows={2}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:bg-white transition-all resize-none shadow-inner"
-                          style={{ '--tw-ring-color': primaryColor } as any}
-                        />
-                        <p className="text-[10px] text-slate-400 mt-1 flex justify-end">Ketuk di luar untuk simpan</p>
-                      </div>
-                    ) : (
-                      <button onClick={() => setNotesItem(item.menu_item_id)}
-                        className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors">
-                        <MessageSquare size={12} />
-                        <span className="underline decoration-slate-300 underline-offset-2">
-                          {item.notes ? 'Ubah catatan' : 'Tambah catatan'}
-                        </span>
+                      {/* Notes Input/Toggle */}
+                      {notesItem === item.menu_item_id ? (
+                        <div className="mt-2 animate-fade-in">
+                          <textarea
+                            defaultValue={item.notes}
+                            onBlur={e => { updateNotes(item.menu_item_id, e.target.value); setNotesItem(null) }}
+                            autoFocus
+                            placeholder="Cth: Nasi setengah, sambal dipisah..."
+                            rows={1}
+                            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-800 focus:outline-none focus:ring-1 focus:bg-white transition-all resize-none shadow-inner"
+                            style={{ '--tw-ring-color': itemColor } as any}
+                          />
+                          <p className="text-[9px] text-slate-400 mt-1 flex justify-end">Ketuk di luar untuk simpan</p>
+                        </div>
+                      ) : (
+                        <button onClick={() => setNotesItem(item.menu_item_id)}
+                          className="flex items-center gap-1 mt-2 text-[11px] font-bold text-slate-400 hover:text-slate-600 transition-colors">
+                          <MessageSquare size={10} />
+                          <span className="underline decoration-slate-300 underline-offset-2">
+                            {item.notes ? 'Ubah catatan' : 'Tambah catatan'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* QTY Control (Right side pill) */}
+                    <div className="flex items-center gap-1.5 bg-slate-50 border rounded-full p-1 self-center h-8 shrink-0" style={{ borderColor: `${itemColor}30` }}>
+                      <button onClick={() => updateQty(item.menu_item_id, item.quantity - 1)}
+                        className="w-6 h-6 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors">
+                        {item.quantity === 1 ? <Trash2 size={12} className="text-red-500" /> : <Minus size={12} />}
                       </button>
-                    )}
+                      <span className="font-black text-[12px] text-slate-800 min-w-[16px] text-center">{item.quantity}</span>
+                      <button onClick={() => updateQty(item.menu_item_id, item.quantity + 1)}
+                        className="w-6 h-6 rounded-full flex items-center justify-center text-white transition-all active:scale-90"
+                        style={{ background: itemColor }}>
+                        <Plus size={12} />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
 
@@ -421,7 +470,7 @@ export default function CartPage() {
         {/* ── LOGIN BANNER (OPTIONAL, NOT FORCED) ── */}
         {!customerToken && (
           <div className="rounded-[1.5rem] overflow-hidden border border-amber-200 shadow-sm stagger-item" style={{ animationDelay: '0.4s' }}>
-            <div className="bg-gradient-to-r from-amber-500 to-orange-400 px-5 py-3 flex items-center gap-2">
+            <div className="bg-[#6366F1] px-5 py-3 flex items-center gap-2">
               <span className="text-lg">🎁</span>
               <p className="text-white font-black text-[13px]">Daftar & Dapatkan Poin Loyalti</p>
             </div>
@@ -444,7 +493,7 @@ export default function CartPage() {
                   navigate(`/${merchantSlug}/${tableToken}/otp`)
                 }}
                 className="w-full py-3 rounded-2xl text-white font-black text-[13px] transition active:scale-[0.98]"
-                style={{ background: primaryColor }}>
+                style={{ background: '#F43F5E' }}>
                 Masuk / Daftar Sekarang →
               </button>
               <p className="text-center text-[11px] text-slate-400 font-medium">
@@ -473,13 +522,17 @@ export default function CartPage() {
       <div className="fixed bottom-6 left-5 right-5 z-40 bg-transparent slide-up">
         <button onClick={handlePlaceOrder} disabled={loading}
           className="w-full h-16 rounded-full text-white flex items-center justify-between px-2 shadow-[0_15px_30px_rgba(0,0,0,0.15)] transition-all active:scale-[0.98] disabled:opacity-70 disabled:scale-100 relative overflow-hidden group border border-white/20"
-          style={{ background: paymentMethod === 'qris' ? '#059669' : paymentMethod === 'transfer' ? '#d97706' : primaryColor }}>
+          style={{ background: paymentMethod === 'qris' 
+            ? '#10B981' 
+            : paymentMethod === 'transfer' 
+              ? '#F43F5E' 
+              : '#6366F1' }}>
           {loading && (
-             <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-sm z-10">
+             <div className="absolute inset-0 flex items-center justify-center bg-black/30 z-10">
                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
              </div>
           )}
-          <div className="bg-white/20 backdrop-blur-md rounded-full h-12 px-5 flex flex-col justify-center text-left relative z-0">
+          <div className="bg-white/15 rounded-full h-12 px-5 flex flex-col justify-center text-left relative z-0">
              <p className="font-black text-[17px] leading-none tracking-tight">{formatRp(grandTotal)}</p>
           </div>
           <div className="flex justify-end items-center gap-2 pr-4 relative z-0">
@@ -487,8 +540,8 @@ export default function CartPage() {
                {paymentMethod === 'qris' ? 'PESAN & BAYAR' : paymentMethod === 'transfer' ? 'PESAN SEKARANG' : 'PESAN'}
              </span>
              <div className="bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-sm group-hover:translate-x-1 transition-transform"
-               style={{ color: paymentMethod === 'qris' ? '#059669' : paymentMethod === 'transfer' ? '#d97706' : primaryColor }}>
-                <ChevronRight size={18} strokeWidth={3.5} />
+               style={{ color: paymentMethod === 'qris' ? '#059669' : paymentMethod === 'transfer' ? '#E11D48' : '#4F46E5' }}>
+                 <ChevronRight size={18} strokeWidth={3.5} />
              </div>
           </div>
         </button>
@@ -496,7 +549,7 @@ export default function CartPage() {
 
       {/* ══ QRIS MODAL ══════════════════════════════════════════════ */}
       {qrisModal && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70">
           <div className="bg-white rounded-t-3xl w-full max-w-sm pb-10 overflow-hidden">
             <div className="bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-5 text-center">
               <p className="text-[11px] text-emerald-100 font-bold uppercase tracking-widest mb-1">Pesanan #{qrisModal.order_number}</p>
@@ -516,12 +569,19 @@ export default function CartPage() {
               <p className="text-[11px] text-slate-400 text-center mb-5">Gunakan GoPay, OVO, Dana, ShopeePay, atau m-banking manapun</p>
               <div className="flex gap-3 w-full">
                 <button
-                  onClick={() => navigate(`/${merchantSlug}/${tableToken}/order/${qrisModal.order_id}/status`, { replace: true })}
+                  onClick={() => {
+                    clearCart()
+                    navigate(`/${merchantSlug}/${tableToken}/order/${qrisModal.order_id}/status`, { replace: true })
+                  }}
                   className="flex-1 py-3 rounded-2xl font-bold text-[13px] bg-emerald-600 text-white active:scale-[0.98] transition">
                   Lihat Status Pesanan
                 </button>
                 <button
-                  onClick={() => { setQrisModal(null); navigate(`/${merchantSlug}/${tableToken}/menu`) }}
+                  onClick={() => {
+                    clearCart()
+                    setQrisModal(null)
+                    navigate(`/${merchantSlug}/${tableToken}/menu`)
+                  }}
                   className="w-12 h-12 rounded-2xl border-2 border-slate-200 flex items-center justify-center text-slate-500">
                   <X size={18} />
                 </button>
@@ -533,7 +593,7 @@ export default function CartPage() {
 
       {/* ══ TRANSFER MODAL ══════════════════════════════════════════ */}
       {transferModal && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70">
           <div className="bg-white rounded-t-3xl w-full max-w-sm pb-10 overflow-hidden">
             <div className="bg-gradient-to-r from-amber-500 to-orange-400 px-5 py-5 text-center">
               <p className="text-[11px] text-amber-100 font-bold uppercase tracking-widest mb-1">Pesanan #{transferModal.order_number}</p>
@@ -553,7 +613,10 @@ export default function CartPage() {
               </div>
               <p className="text-[12px] text-slate-400 text-center">Transfer sesuai nominal di atas, lalu tunjukkan buktinya ke kasir.</p>
               <button
-                onClick={() => navigate(`/${merchantSlug}/${tableToken}/order/${transferModal.order_id}/status`, { replace: true })}
+                onClick={() => {
+                  clearCart()
+                  navigate(`/${merchantSlug}/${tableToken}/order/${transferModal.order_id}/status`, { replace: true })
+                }}
                 className="w-full py-3.5 rounded-2xl font-bold text-[13px] text-white transition active:scale-[0.98]"
                 style={{ background: primaryColor }}>
                 Lihat Status Pesanan →

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KasirQ — POS Lokal Rasa Global</title>
+    <meta name="description" content="Sistem kasir yang ngerti warung, kafe, dan tokomu. Anti ribet, 5 menit siap jualan.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Editorial Serif (Playfair Display) + Modern Clean Sans (Plus Jakarta Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%234F46E5%22/><text y=%22.8em%22 x=%22.15em%22 font-size=%2268%22 font-weight=%22bold%22 fill=%22white%22>K</text></svg>">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="textured-bg">
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+<header id="navbar" class="navbar">
+    <div class="nav-inner container">
+        <a href="#" class="logo">
+            <span class="logo-icon">K</span>
+            <span class="logo-text">Kasir<span class="editorial-italic">Q</span></span>
+        </a>
+        <nav class="nav-links" id="navbarMenu">
+            <a href="#product-fnb">F&amp;B POS</a>
+            <a href="#product-retail">Ritel POS</a>
+            <a href="#harga">Harga</a>
+            <a href="#testimoni">Cerita</a>
+            <a href="#faq">FAQ</a>
+            <!-- Mobile-only actions -->
+            <div class="nav-mobile-actions mobile-only-flex">
+                <a href="http://localhost:5173/login" class="btn-ghost" style="width: 100%; text-align: center; justify-content: center; margin-top: 8px;">Login</a>
+                <a href="#demo" class="btn-primary" style="width: 100%; text-align: center; justify-content: center;">Coba Gratis →</a>
+            </div>
+        </nav>
+        <div class="nav-actions">
+            <a href="#login-portal" id="navbar-login-btn" class="btn-ghost">Masuk</a>
+            <a href="#demo" class="btn-primary">Mulai Gratis →</a>
+        </div>
+        <button class="hamburger" id="mobileMenuBtn" aria-label="menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
+
+<!-- =====================================================
+     HERO — Organic & Asymmetric
+===================================================== -->
+<section class="hero" id="home">
+    <!-- Abstract organic shapes instead of generic glow -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <div class="container hero-layout">
+        <!-- LEFT: Copy -->
+        <div class="hero-copy">
+            <div class="hero-proof-bar">
+                <div class="proof-avatars">
+                    <img src="https://i.pravatar.cc/100?img=33" alt="User" class="av">
+                    <img src="https://i.pravatar.cc/100?img=12" alt="User" class="av">
+                    <img src="https://i.pravatar.cc/100?img=47" alt="User" class="av">
+                </div>
+                <span>Telah dipercaya oleh <strong>3.200+</strong> pemilik usaha</span>
+            </div>
+
+            <h1 class="hero-h1">
+                Bikin bisnismu <br>
+                <span class="editorial-italic">naik kelas</span><br>
+                tanpa ribet.
+            </h1>
+
+            <p class="hero-p">
+                Kasir lemot bikin antrean panjang? Ditinggal pelanggan, rugi bandar. Waktunya beralih ke sistem yang beneran ngerti warung, kafe, &amp; toko kamu.
+            </p>
+
+            <div class="hero-ctas">
+                <a href="#demo" class="cta-main" id="hero-cta-main">
+                    Mulai 14 Hari Gratis
+                </a>
+                <a href="#product-fnb" class="cta-secondary">
+                    <span class="play-icon">▶</span> Lihat Cara Kerjanya
+                </a>
+            </div>
+
+            <ul class="trust-signals">
+                <li><span class="ts-dot"></span> Setup gampang, 5 menit beres</li>
+                <li><span class="ts-dot"></span> Support WA 24/7 (Manusia Asli)</li>
+                <li><span class="ts-dot"></span> Tanpa kartu kredit</li>
+            </ul>
+        </div>
+
+        <!-- RIGHT: Product visual -->
+        <div class="hero-visual">
+            <div class="screen-frame desktop-only">
+                <div class="screen-bar">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                </div>
+                <img src="assets/kasirq_fnb_dashboard.png" alt="KasirQ F&B Dashboard" class="screen-img" id="hero-screen-img">
+                
+                <!-- Organic sticker overlapping -->
+                <div class="sticker-overlap">
+                    <div class="sticker-text">✨ Super Gampang!</div>
+                </div>
+            </div>
+            
+            <div class="mobile-mockup-container mobile-only">
+                <img src="assets/kasirq_mobile_hero.png" alt="KasirQ Mobile App" class="mobile-mockup-img" id="hero-mobile-img">
+            </div>
+
+            <div class="float-card fc-1 desktop-only">
+                <div class="fc-content">
+                    <div class="fc-label">Omzet Hari Ini</div>
+                    <div class="fc-val">Rp 4.280.000</div>
+                </div>
+            </div>
+            <div class="float-card fc-2 desktop-only">
+                <div class="fc-content">
+                    <div class="fc-label">Mbak Siti (Kasir)</div>
+                    <div class="fc-val">2x Nasi Goreng Spesial</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     LOGIN PORTAL
+===================================================== -->
+<section class="login-portal-section" id="login-portal">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="container">
+        <div class="portal-header">
+            <h2 class="section-h2 text-center">Pilih Sistem <span class="editorial-italic">KasirQ</span></h2>
+            <p class="section-p text-center">Masuk ke sistem yang sesuai dengan jenis usaha Anda</p>
+        </div>
+        <div class="portal-cards">
+            <a href="http://localhost:5173/login" class="portal-card portal-fnb">
+                <div class="pc-icon-wrapper">
+                    <div class="pc-icon">🍽️</div>
+                </div>
+                <h3 class="pc-title">F&B POS</h3>
+                <p class="pc-desc">Untuk Kafe, Resto, dan Warung Makan</p>
+                <div class="pc-features">
+                    <span>QR Order Meja</span>
+                    <span>Kitchen Display</span>
+                    <span>Peta Meja</span>
+                </div>
+                <div class="pc-action">
+                    <span class="pc-btn-text">Masuk F&B POS →</span>
+                </div>
+            </a>
+            <a href="http://localhost:8080/login" class="portal-card portal-retail">
+                <div class="pc-icon-wrapper">
+                    <div class="pc-icon">🛒</div>
+                </div>
+                <h3 class="pc-title">Ritel POS</h3>
+                <p class="pc-desc">Untuk Toko Kelontong, Grosir, dan Minimarket</p>
+                <div class="pc-features">
+                    <span>Scan Barcode</span>
+                    <span>Pecah Dus ke Eceran</span>
+                    <span>Poin Pelanggan</span>
+                </div>
+                <div class="pc-action">
+                    <span class="pc-btn-text">Masuk Ritel POS →</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     PARTNER BAR
+===================================================== -->
+<section class="partner-bar">
+    <div class="container">
+        <p class="partner-label">Menemani perjuangan pengusaha di seluruh Nusantara</p>
+        <div class="partner-logos">
+            <div class="partner-logo">KopiNesia</div>
+            <div class="partner-logo">WarkopJoss</div>
+            <div class="partner-logo">TokoMaju</div>
+            <div class="partner-logo">BakeryHappy</div>
+            <div class="partner-logo">GrosirSantoso</div>
+            <div class="partner-logo">CateringPak</div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     PRODUCT TOGGLE
+===================================================== -->
+<section class="product-tabs-section" id="produk">
+    <div class="container">
+        <div class="section-header-centered">
+            <div class="section-eyebrow">Platform Terpadu</div>
+            <h2 class="section-h2">Satu nyawa, <span class="editorial-italic">dua raga.</span></h2>
+            <p class="section-p">Sistem yang dirancang spesifik untuk jenis medan perangmu.</p>
+        </div>
+
+        <div class="product-tab-bar">
+            <button class="ptab active" id="tab-fnb" data-target="fnb">
+                <span>Kafe &amp; Resto</span>
+            </button>
+            <button class="ptab" id="tab-retail" data-target="retail">
+                <span>Ritel &amp; Grosir</span>
+            </button>
+        </div>
+
+        <!-- F&B Panel -->
+        <div class="product-panel active" id="panel-fnb">
+            <div class="product-split" id="product-fnb">
+                <div class="product-info">
+                    <h3 class="panel-h3">Biar dapur ngebul, meja penuh, kasir lancar.</h3>
+                    <p class="panel-p">Buang jauh-jauh nota kertas. Dari pesanan meja sampai masuk dapur, semuanya real-time.</p>
+                    <ul class="product-features">
+                        <li>
+                            <div class="pf-content"><strong>Pesan Sendiri (QR Order)</strong><br>Pelanggan duduk, scan, pesanan langsung cetak di dapur.</div>
+                        </li>
+                        <li>
+                            <div class="pf-content"><strong>Dapur Digital (KDS)</strong><br>Koki nggak pusing baca tulisan tangan waiter lagi.</div>
+                        </li>
+                        <li>
+                            <div class="pf-content"><strong>Peta Meja (Floor Plan)</strong><br>Pantau meja mana yang kosong, mana yang udah bayar.</div>
+                        </li>
+                    </ul>
+                    <div class="product-cta-row">
+                        <a href="#demo" class="btn-primary">Mulai F&amp;B POS</a>
+                    </div>
+                </div>
+                <div class="product-screenshot">
+                    <img src="assets/kasirq_fnb_dashboard.png" alt="KasirQ F&B Dashboard" class="img-rustic">
+                    <div class="mini-demo-overlay" id="fnb-bento-grid">
+                        <div class="mini-pos-demo">
+                            <div class="mpd-header">
+                                <span>Demo Pesanan</span>
+                                <span class="dot-online">Live</span>
+                            </div>
+                            <div class="mpd-row clickable-order selected" id="pos-demo-row-1" data-price="32000">Nasi Goreng <span>Rp 32rb</span></div>
+                            <div class="mpd-row clickable-order selected" id="pos-demo-row-2" data-price="8000">Es Teh Manis <span>Rp 8rb</span></div>
+                            <div class="mpd-total">Total: <strong id="mini-pos-total">Rp 40.000</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Retail Panel -->
+        <div class="product-panel" id="panel-retail">
+            <div class="product-split" id="product-retail">
+                <div class="product-info">
+                    <h3 class="panel-h3">Stok akurat, pelanggan auto balik.</h3>
+                    <p class="panel-p">Punya ribuan barang? Tenang. Mulai dari scan barcode sampai pecah grosir ke eceran, kita yang urus.</p>
+                    <ul class="product-features">
+                        <li>
+                            <div class="pf-content"><strong>Pecah Stok Otomatis</strong><br>Beli 1 Dus, dijual eceran per Pcs? Stok langsung kepotong bener.</div>
+                        </li>
+                        <li>
+                            <div class="pf-content"><strong>Katalog Online</strong><br>Tinggal sebar link ke langganan WA, mereka bisa pesan dari rumah.</div>
+                        </li>
+                        <li>
+                            <div class="pf-content"><strong>Poin Member (CRM)</strong><br>Bikin ibu-ibu rajin balik belanja buat ngejar poin.</div>
+                        </li>
+                    </ul>
+                    <div class="product-cta-row">
+                        <a href="#demo" class="btn-primary">Mulai Ritel POS</a>
+                    </div>
+                </div>
+                <div class="product-screenshot">
+                    <img src="assets/kasirq_retail_dashboard.png" alt="KasirQ Retail Dashboard" class="img-rustic">
+                    <div class="mini-demo-overlay" id="retail-bento-grid">
+                        <div class="mini-pos-demo">
+                            <div class="mpd-header">
+                                <span>Demo Scan</span>
+                                <span class="dot-online">Live</span>
+                            </div>
+                            <div class="mpd-row clickable-retail-order selected" id="retail-row-1" data-price="65000">Beras Premium 5Kg <span>Rp 65rb</span></div>
+                            <div class="mpd-row clickable-retail-order selected" id="retail-row-2" data-price="28000">Minyak Goreng 2L <span>Rp 28rb</span></div>
+                            <div class="mpd-total">Total: <strong id="mini-retail-total">Rp 93.000</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     STATS
+===================================================== -->
+<section class="stats-section">
+    <div class="container stats-grid">
+        <div class="stat-card">
+            <div class="stat-num"><span class="stat-number editorial-italic" data-target="3200">0</span>+</div>
+            <div class="stat-desc">Pemilik usaha lokal</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num"><span class="stat-number editorial-italic" data-target="12">0</span>Jt</div>
+            <div class="stat-desc">Transaksi diproses</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">&lt;<span class="stat-number editorial-italic" data-target="5">0</span>m</div>
+            <div class="stat-desc">Rata-rata waktu setup</div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     FEATURES — Story driven
+===================================================== -->
+<section class="features-section" id="fitur">
+    <div class="container">
+        <div class="section-eyebrow">Keunggulan</div>
+        <h2 class="section-h2">Fitur yang beneran <br><span class="editorial-italic">dipakai tiap hari.</span></h2>
+
+        <div class="feature-story">
+            <!-- Feature 1 -->
+            <div class="fs-item reveal-item">
+                <div class="fs-text">
+                    <h3 class="fs-h3">Gaptek? 5 menit langsung bisa jualan.</h3>
+                    <p class="fs-p">Gak perlu repot panggil teknisi IT. Tinggal jepret foto menu, masukin harga, langsung siap nerima pelanggan pertama.</p>
+                </div>
+                <div class="fs-visual rustic-card">
+                    <div class="setup-steps">
+                        <div class="ss-step done"><div class="ss-num">1</div><span>Daftar akun</span><span class="ss-time">30 dtk</span></div>
+                        <div class="ss-step done"><div class="ss-num">2</div><span>Input menu</span><span class="ss-time">2 mnt</span></div>
+                        <div class="ss-step done"><div class="ss-num">3</div><span>Sambung printer</span><span class="ss-time">1 mnt</span></div>
+                        <div class="ss-step active"><div class="ss-num">4</div><span class="editorial-italic">Siap jualan! 🎉</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="fs-item fs-reverse reveal-item">
+                <div class="fs-text">
+                    <h3 class="fs-h3">Internet mati? Kasir tetep nyala bos.</h3>
+                    <p class="fs-p">Lagi rame internet ngadat? Santai. KasirQ tetep bisa nge-print struk dan simpan data. Nanti pas internet idup, otomatis sinkron sendiri.</p>
+                </div>
+                <div class="fs-visual rustic-card">
+                    <div class="offline-demo">
+                        <div class="od-status od-offline">
+                            <span class="od-dot"></span>
+                            <span>Mode Offline Aktif</span>
+                        </div>
+                        <div class="od-txn"><span>Meja 03 — Rp 85.000</span><span class="od-badge">Tersimpan</span></div>
+                        <div class="od-txn"><span>Meja 07 — Rp 112.000</span><span class="od-badge">Tersimpan</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="fs-item reveal-item">
+                <div class="fs-text">
+                    <h3 class="fs-h3">Omzet harian mendarat manis di WhatsApp.</h3>
+                    <p class="fs-p">Setiap tutup toko, laporan duit masuk &amp; barang laku langsung dikirim ke HP lo. Gak perlu buka laptop malem-malem.</p>
+                </div>
+                <div class="fs-visual rustic-card">
+                    <div class="wa-preview">
+                        <div class="wa-bubble">
+                            📊 <strong>Laporan KasirQ Hari Ini</strong><br><br>
+                            Omzet: Rp 4.280.000<br>
+                            Transaksi: 87 nota<br>
+                            Paling laku: Nasi Goreng (34x)<br><br>
+                            ⚠️ <em>Stok Susu UHT sisa 2 Liter!</em>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     TESTIMONIALS
+===================================================== -->
+<section class="testimonials-section" id="testimoni">
+    <div class="container">
+        <h2 class="section-h2 text-center">Cerita dari <span class="editorial-italic">medan perang.</span></h2>
+        
+        <div class="testi-grid">
+            <div class="testi-card rotate-left reveal-item">
+                <p class="testi-quote">"Dulu kasir manual di buku, pusing rekapnya. Sekarang omzet naik 30% gara-gara kita fokus ke pelayanan, bukan mikirin nota."</p>
+                <div class="testi-author">
+                    <strong>Budi W.</strong> — Warkop Nusantara
+                </div>
+            </div>
+            <div class="testi-card rotate-right reveal-item">
+                <p class="testi-quote">"Fitur QR order-nya magis. Pembeli scan, pesen, kelar. Gak perlu nambah kasir pas weekend lagi padat-padatnya."</p>
+                <div class="testi-author">
+                    <strong>Siti R.</strong> — Kedai Siti Coffee
+                </div>
+            </div>
+            <div class="testi-card rotate-left reveal-item">
+                <p class="testi-quote">"Pecah dus ke eceran otomatis itu nyelametin idup banget. Stok gak pernah selisih lagi pas tutup buku."</p>
+                <div class="testi-author">
+                    <strong>Hendra S.</strong> — Toko Sembako
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     PRICING
+===================================================== -->
+<section class="pricing-section" id="harga">
+    <div class="container">
+        <h2 class="section-h2 text-center">Harga wajar.<br><span class="editorial-italic">Gak bikin dompet tipis.</span></h2>
+
+        <div class="billing-toggle-row">
+            <span id="toggle-monthly-lbl" class="btl-lbl">Bulanan</span>
+            <label class="tog-switch">
+                <input type="checkbox" id="pricingToggle">
+                <span class="tog-slider"></span>
+            </label>
+            <span id="toggle-yearly-lbl" class="btl-lbl active">Tahunan <span class="save-pill">Hemat 20%</span></span>
+        </div>
+
+        <div class="pricing-columns">
+            <!-- F&B -->
+            <div class="pricing-group">
+                <div class="pricing-group-label">Kafe &amp; Resto</div>
+                <div class="pricing-cards">
+                    <div class="price-card rustic-border" id="card-starter">
+                        <div class="pc-name">Pemula</div>
+                        <div class="pc-price">Rp <span id="price-starter">239.000</span><span class="pc-per">/bln</span></div>
+                        <div class="pc-note" id="note-starter">Ditagih tahunan</div>
+                        <ul class="pc-features">
+                            <li>1 kasir</li>
+                            <li>Laporan harian WA</li>
+                            <li>Pembayaran QRIS</li>
+                        </ul>
+                        <a href="#demo" class="btn-ghost wide">Mulai Gratis</a>
+                    </div>
+                    <div class="price-card rustic-solid" id="card-pro">
+                        <div class="pc-badge">Favorit</div>
+                        <div class="pc-name">Juragan</div>
+                        <div class="pc-price">Rp <span id="price-pro">479.000</span><span class="pc-per">/bln</span></div>
+                        <div class="pc-note" id="note-pro">Ditagih tahunan</div>
+                        <ul class="pc-features">
+                            <li>QR Order Meja</li>
+                            <li>Kitchen Display</li>
+                            <li>HPP &amp; Stok Bahan Baku</li>
+                        </ul>
+                        <a href="#demo" class="btn-primary wide">Mulai Gratis</a>
+                    </div>
+                </div>
+                
+                <div class="addon-sim" id="fnb-simulator" style="display:none;">
+                    <div class="sim-ctrl">
+                        <button id="outletMinus">−</button>
+                        <input type="number" id="outletCount" value="0" readonly>
+                        <button id="outletPlus">+</button>
+                    </div>
+                    <input type="checkbox" id="addon-fooddelivery">
+                    <input type="checkbox" id="addon-crm">
+                    <input type="checkbox" id="addon-accounting">
+                    <span id="calc-total-price"></span><span id="calc-period"></span>
+                    <span id="calc-summary-text"></span>
+                </div>
+            </div>
+
+            <!-- Retail -->
+            <div class="pricing-group">
+                <div class="pricing-group-label">Ritel &amp; Grosir</div>
+                <div class="pricing-cards">
+                    <div class="price-card rustic-border">
+                        <div class="pc-name">Warung</div>
+                        <div class="pc-price">Rp <span>199.000</span><span class="pc-per">/bln</span></div>
+                        <div class="pc-note">Ditagih tahunan</div>
+                        <ul class="pc-features">
+                            <li>1 kasir &amp; scanner</li>
+                            <li>Stok barang 1.000 SKU</li>
+                            <li>Laporan harian</li>
+                        </ul>
+                        <a href="#demo" class="btn-ghost wide">Mulai Gratis</a>
+                    </div>
+                    <div class="price-card rustic-solid-alt">
+                        <div class="pc-badge">Favorit</div>
+                        <div class="pc-name">Grosir</div>
+                        <div class="pc-price">Rp <span>399.000</span><span class="pc-per">/bln</span></div>
+                        <div class="pc-note">Ditagih tahunan</div>
+                        <ul class="pc-features">
+                            <li>Konversi dus ke eceran</li>
+                            <li>Katalog online WA</li>
+                            <li>Poin pelanggan</li>
+                        </ul>
+                        <a href="#demo" class="btn-primary wide">Mulai Gratis</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     FAQ
+===================================================== -->
+<section class="faq-section" id="faq">
+    <div class="container faq-layout">
+        <div class="faq-left">
+            <h2 class="section-h2"><span class="editorial-italic">Banyak nanya</span> itu bagus.</h2>
+            <p>Masih ragu? Kita bisa ngobrol langsung di WhatsApp.</p>
+            <a href="https://wa.me/6281234567890" class="btn-outline-dark" target="_blank">Tanya via WA</a>
+        </div>
+        <div class="faq-right faq-list">
+            <div class="faq-item">
+                <button class="faq-question">Harus beli alat kasir mahal? <span>+</span></button>
+                <div class="faq-answer"><p>Sama sekali nggak. KasirQ jalan mulus di HP, tablet, atau laptop yang lo punya. Printer bluetooth biasa juga masuk.</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">Kalo internet mati, kasir error? <span>+</span></button>
+                <div class="faq-answer"><p>Nggak. Kita punya mode offline sejati. Transaksi tetep masuk memori, dan otomatis disetor ke server pas sinyal balik.</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">Susah gak pakenya? Kasirku gaptek. <span>+</span></button>
+                <div class="faq-answer"><p>Desain kita udah dibikin segampang main sosmed. 5 menit ajarin kasir, dijamin langsung lancar.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     FINAL CTA
+===================================================== -->
+<section class="final-cta-section" id="demo">
+    <div class="container final-cta-inner">
+        <div class="final-cta-text">
+            <h2 class="fct-headline">Coba 3 Minggu.<br><span class="editorial-italic">Buktikan sendiri.</span></h2>
+            <p>Gak perlu masukin kartu kredit. Murni cobain gratis sampai yakin.</p>
+                <p class="trial-period">🎁 Trial 3 Minggu Gratis</p>
+        </div>
+        <div class="final-cta-form">
+            <form id="leadForm" class="lf-form">
+                <div class="lf-row">
+                    <input type="text" id="leadName" placeholder="Nama lo" required>
+                    <input type="tel" id="leadPhone" placeholder="No. WA aktif" required>
+                </div>
+                <input type="text" id="leadBusiness" placeholder="Nama Usaha (contoh: Kopi Kenangan)" required>
+                <select id="leadType">
+                    <option value="">Jenis Usaha</option>
+                    <option value="kafe">Kafe / Resto</option>
+                    <option value="kelontong">Toko Kelontong / Ritel</option>
+                </select>
+                <button type="submit" class="lf-submit">Mulai Sekarang →</button>
+            </form>
+            <div class="lf-success hidden" id="formSuccess">
+                <h3>Siapp! Cek WA lo.</h3>
+                <p>Tim kita bakal langsung japri lo bentar lagi.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+<footer class="footer">
+    <div class="container footer-layout">
+        <div class="footer-brand">
+            <div class="logo">
+                <span class="logo-icon">K</span>
+                <span class="logo-text">Kasir<span class="editorial-italic">Q</span></span>
+            </div>
+            <p>Dibangun dengan keringat, darah, dan kopi untuk pengusaha lokal.</p>
+        </div>
+        <div class="footer-links">
+            <div class="fl-col">
+                <strong>Produk</strong>
+                <a href="#product-fnb">F&amp;B POS</a>
+                <a href="#product-retail">Ritel POS</a>
+            </div>
+            <div class="fl-col">
+                <strong>Login</strong>
+                <a href="#login-portal">Portal Login</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <span>© 2026 KasirQ. Asli buatan anak bangsa.</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Floating WhatsApp Widget -->
+<a href="https://wa.me/6281234567890" class="wa-float" target="_blank" aria-label="Hubungi kami di WhatsApp">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 3.488 1.459 5.407 1.461 5.487 0 9.954-4.466 9.957-9.958.001-2.661-1.034-5.163-2.915-7.046-1.881-1.884-4.385-2.92-7.05-2.921-5.49 0-9.958 4.468-9.962 9.96-.001 1.93.504 3.818 1.463 5.419l-.993 3.626 3.714-.973zm11.233-5.267c-.308-.154-1.822-.9-2.102-.999-.28-.1-.483-.153-.686.154-.203.308-.787.999-.965 1.198-.177.199-.355.223-.663.07-.308-.154-1.3-.478-2.478-1.53-1.178-1.05-1.97-2.344-2.202-2.73-.23-.384-.025-.592.13-.743.14-.135.308-.359.463-.539.154-.179.206-.308.308-.514.103-.207.051-.385-.025-.539-.077-.154-.686-1.656-.939-2.268-.247-.594-.499-.514-.686-.523-.177-.008-.38-.01-.583-.01-.203 0-.533.077-.812.385-.28.308-1.067 1.047-1.067 2.553 0 1.506 1.097 2.96 1.25 3.167.152.206 2.158 3.297 5.228 4.619.73.315 1.3.504 1.743.645.733.233 1.398.2 1.925.121.587-.087 1.822-.746 2.078-1.467.256-.721.256-1.339.18-1.466-.076-.128-.28-.206-.588-.36z"/>
+    </svg>
+</a>
+
+<!-- Hidden demo elements for app.js -->
+<div style="display:none">
+    <div id="kds-demo-ticket"></div><div id="kds-demo-success"></div><button id="kds-complete-btn-1"></button>
+    <div id="susu-refill-row"></div><div id="susu-progress"></div><span id="susu-qty-label"></span>
+    <div id="retail-stock-box"></div><div id="retail-convert-success"></div><button id="retail-convert-btn"></button>
+    <span id="retail-stock-grosir"></span><span id="retail-stock-eceran"></span>
+    <div id="retail-loyalty-row"></div><span id="retail-points-label"></span><div id="retail-points-progress"></div>
+    <button id="phone-checkout-btn"></button><button id="retail-checkout-btn"></button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

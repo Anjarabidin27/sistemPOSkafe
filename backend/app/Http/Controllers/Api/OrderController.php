@@ -158,7 +158,7 @@ class OrderController extends Controller
             ], $orderItemsData));
 
             DB::commit();
-            return response()->json(['order' => $order->load(['items', 'table'])], 201);
+            return response()->json(['order' => $order->load(['items', 'table', 'customer'])], 201);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -327,29 +327,40 @@ class OrderController extends Controller
     public function customerOrder(Request $request): JsonResponse
     {
         $v = Validator::make($request->all(), [
-            'merchant_id'  => 'required|uuid|exists:merchants,id',
-            'qr_token'     => 'required|string|exists:tables,qr_token',
-            'customer_token' => 'required|string',
-            'items'        => 'required|array|min:1',
+            'merchant_slug'  => 'required|string|exists:merchants,slug',
+            'table_token'    => 'required|string|exists:tables,qr_token',
+            'customer_token' => 'nullable|string',   // Optional: guest checkout allowed
+            'items'          => 'required|array|min:1',
             'items.*.menu_item_id' => 'required|uuid',
             'items.*.quantity'     => 'required|integer|min:1',
             'items.*.notes'        => 'nullable|string',
-            'payment_method' => 'required|in:qris,cash_at_counter',
+            'order_type'     => 'nullable|in:dine_in,takeaway',
+            'payment_method' => 'nullable|in:cashier,qris,transfer,cash_at_counter',
+            'voucher_code'   => 'nullable|string',
+            'points_redeemed'=> 'nullable|integer|min:0',
+            'notes'          => 'nullable|string',
         ]);
         if ($v->fails()) return response()->json(['errors' => $v->errors()], 422);
 
-        // Decode customer token
-        try {
-            [$customerId, $merchantId] = explode('|', decrypt($request->customer_token));
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Token customer tidak valid.'], 401);
+        // Resolve merchant by slug
+        $merchant = \App\Models\Merchant::where('slug', $request->merchant_slug)->firstOrFail();
+        $merchantId = $merchant->id;
+
+        // Resolve customer (optional for guests)
+        $customerId = null;
+        if ($request->customer_token) {
+            try {
+                [$customerId] = explode('|', decrypt($request->customer_token));
+            } catch (\Exception $e) {
+                $customerId = null; // treat as guest if token invalid
+            }
         }
 
-        $table = Table::where('qr_token', $request->qr_token)->firstOrFail();
+        $table = Table::where('qr_token', $request->table_token)->firstOrFail();
         $request->merge([
             'table_id'    => $table->id,
-            'outlet_id'   => $table->outlet_id, // Penting untuk multi-outlet
-            'order_type'  => 'dine_in',
+            'outlet_id'   => $table->outlet_id,
+            'order_type'  => $request->order_type ?? 'dine_in',
             'customer_id' => $customerId,
             'merchant_id' => $merchantId,
         ]);
@@ -361,9 +372,37 @@ class OrderController extends Controller
 
     public function publicStatus(string $orderId): JsonResponse
     {
-        $order = Order::with(['items', 'table', 'payment'])->findOrFail($orderId);
+        $order = Order::with([
+            'items',
+            'table',
+            'payment',
+            'merchant:id,name,brand_color,slug,bank_name,bank_account_no,bank_account_name,is_transfer_enabled',
+        ])->findOrFail($orderId);
+
+        return response()->json(['order' => $order]);
+    }
+
+    // ─── Public: Rating dari customer setelah pesanan selesai ─────────────────
+
+    public function submitRating(Request $request, string $orderId): JsonResponse
+    {
+        $v = Validator::make($request->all(), [
+            'rating' => 'required|integer|min:1|max:5',
+        ]);
+        if ($v->fails()) return response()->json(['errors' => $v->errors()], 422);
+
+        $order = Order::findOrFail($orderId);
+
+        // Hanya bisa rating order yang sudah selesai
+        if ($order->status !== 'completed') {
+            return response()->json(['message' => 'Hanya pesanan selesai yang bisa diberi rating.'], 422);
+        }
+
+        $order->update(['rating' => $request->rating]);
+
         return response()->json([
-            'order' => $order
+            'message' => 'Terima kasih atas penilaianmu!',
+            'rating'  => $request->rating,
         ]);
     }
 }

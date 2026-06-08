@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 import api from '../../lib/api'
@@ -7,7 +7,7 @@ import {
     LayoutDashboard, UtensilsCrossed, LayoutGrid,
     Tag, Users, ShoppingCart, ClipboardList, LogOut, ShoppingBag,
     Building, Settings, Package, Wallet, CreditCard, Store,
-    ChevronLeft, ChevronRight, Bell, Search
+    ChevronLeft, ChevronRight, Bell, Search, Globe
 } from 'lucide-react'
 
 const ownerNav = [
@@ -45,6 +45,7 @@ const superAdminNav = [
     { group: 'Super Admin', items: [
         { to: '/super-admin', icon: Building, label: 'Merchant' },
         { to: '/super-admin/pricing', icon: Settings, label: 'Harga Platform' },
+        { to: '/super-admin/landing-page', icon: Globe, label: 'Atur Landing Page' },
     ]},
 ]
 
@@ -55,6 +56,7 @@ const PAGE_TITLES: Record<string, string> = {
     '/outlets': 'Outlet', '/settings': 'Pengaturan', '/pos': 'POS Kasir',
     '/orders': 'Antrean Pesanan', '/shift': 'Laci Kasir',
     '/super-admin': 'Super Admin', '/super-admin/pricing': 'Harga Platform',
+    '/super-admin/landing-page': 'Atur Landing Page',
 }
 
 export default function DashboardLayout() {
@@ -62,9 +64,34 @@ export default function DashboardLayout() {
     const navigate = useNavigate()
     const location = useLocation()
     const [collapsed, setCollapsed] = useState(false)
+    const [newOrderCount, setNewOrderCount] = useState(0)
 
     const navGroups = user?.role === 'super_admin' ? superAdminNav
         : user?.role === 'kasir' ? kasirNav : ownerNav
+
+    // Kasir guard: jangan biarkan kasir di halaman owner
+    useEffect(() => {
+        if (user?.role === 'kasir' && location.pathname === '/dashboard') {
+            navigate('/pos', { replace: true })
+        }
+    }, [user, location.pathname])
+
+    // Poll antrean pesanan baru untuk badge notifikasi
+    useEffect(() => {
+        if (!user || user.role === 'super_admin') return
+        const poll = () => {
+            api.get('/orders?active_only=true&per_page=50')
+                .then(r => {
+                    const orders = r.data?.data ?? []
+                    const newOnes = orders.filter((o: any) => o.status === 'created').length
+                    setNewOrderCount(newOnes)
+                })
+                .catch(() => {})
+        }
+        poll()
+        const t = setInterval(poll, 10000)
+        return () => clearInterval(t)
+    }, [user])
 
     const handleLogout = async () => {
         try { await api.post('/auth/logout') } catch (_) { }
@@ -121,10 +148,22 @@ export default function DashboardLayout() {
                                                 <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-indigo-600 rounded-r-full" />
                                             )}
                                             <Icon size={16} className="shrink-0" />
-                                            {!collapsed && <span>{label}</span>}
+                                            {!collapsed && (
+                                                <span className="flex-1 flex items-center justify-between">
+                                                    {label}
+                                                    {to === '/orders' && newOrderCount > 0 && (
+                                                        <span className="ml-1 min-w-[18px] h-[18px] rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center px-1 animate-pulse">
+                                                            {newOrderCount}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            )}
                                             {collapsed && (
                                                 <div className="absolute left-full ml-3 px-2.5 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 shadow-xl transition-opacity">
                                                     {label}
+                                                    {to === '/orders' && newOrderCount > 0 && (
+                                                        <span className="ml-1.5 bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">{newOrderCount}</span>
+                                                    )}
                                                 </div>
                                             )}
                                         </>
